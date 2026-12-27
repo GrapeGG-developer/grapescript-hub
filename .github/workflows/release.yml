@@ -1,0 +1,102 @@
+name: Release
+
+# На каждый тег вида v1.1.0:
+#  1) собирает подписанный APK без Gradle
+#  2) публикует его в GitHub Releases
+#  3) генерирует update.json и публикует content.json + update.json на GitHub Pages
+#
+# Необходимые настройки репозитория:
+#   Secrets:   KEYSTORE_B64  (base64 от keystore/grapescript.jks)
+#              KS_PASS       (пароль хранилища и ключа)
+#   Variables: CONTENT_URL / UPDATE_URL — адреса, которые зашиваются в APK по умолчанию
+#   Pages:     Source = "GitHub Actions"
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Версия без префикса v (например 1.1.0)'
+        required: true
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_HOME: ${{ github.workspace }}/android-sdk
+      KS_PASS: ${{ secrets.KS_PASS }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android SDK
+        run: |
+          export ANDROID_HOME="$ANDROID_HOME"
+          ./setup_sdk.sh
+          echo "$ANDROID_HOME/build-tools/34.0.0" >> "$GITHUB_PATH"
+
+      - name: Версия из тега
+        id: v
+        run: |
+          TAG="${{ github.ref_name }}"
+          NAME="${{ github.event.inputs.version_name }}"
+          if [ -z "$NAME" ]; then NAME="${TAG#v}"; fi
+          echo "name=$NAME" >> "$GITHUB_OUTPUT"
+          echo "code=${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+      - name: Восстановить keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          mkdir -p keystore
+          echo "$KEYSTORE_B64" | base64 -d > keystore/grapescript.jks
+          keytool -list -keystore keystore/grapescript.jks -storepass "$KS_PASS" >/dev/null
+
+      - name: Собрать APK
+        env:
+          VERSION_NAME: ${{ steps.v.outputs.name }}
+          VERSION_CODE: ${{ steps.v.outputs.code }}
+          CONTENT_URL: ${{ vars.CONTENT_URL }}
+          UPDATE_URL: ${{ vars.UPDATE_URL }}
+        run: ./build.sh
+
+      - name: Создать релиз
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NAME: ${{ steps.v.outputs.name }}
+          CODE: ${{ steps.v.outputs.code }}
+        run: |
+          APK="release/GrapeScriptHub-$NAME.apk"
+          gh release create "${{ github.ref_name }}" "$APK" \
+            --title "GrapeScript Hub $NAME" \
+            --notes "Сборка $CODE" || gh release upload "${{ github.ref_name }}" "$APK" --clobber
+
+      - name: Манифест обновлений
+        env:
+          NAME: ${{ steps.v.outputs.name }}
+          CODE: ${{ steps.v.outputs.code }}
+        run: |
+          URL="https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/GrapeScriptHub-$NAME.apk"
+          python3 tools/make_manifest.py "release/GrapeScriptHub-$NAME.apk" "$CODE" "$NAME" \
+            --apk-url "$URL" \
+            --changelog "См. описание релиза ${{ github.ref_name }}" \
+            -o site/update.json
+          cp app/assets/content.json site/content.json
+
+      - name: Опубликовать на Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+      - name: Deploy Pages
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,15 @@
+{
+  "versionCode": 5,
+  "versionName": "1.4.0",
+  "apkUrl": "GrapeScriptHub-1.4.0.apk",
+  "sha256": "06bfe780debb668f6d269ec4767462ea6ec950b6d80e2e731da4dd31005db606",
+  "sizeBytes": 136272,
+  "size": "0,1 МБ",
+  "mandatory": false,
+  "changelog": [
+    "Вход в GitHub по Device Flow (токен в Android Keystore)",
+    "Приватные репозитории: content.json, hot.json и update.json с авторизацией",
+    "Обязательный плагин GSP: проверка подписи и активация",
+    "Хот-релоад UI каждые 6 секунд"
+  ]
+}

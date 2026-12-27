@@ -1,0 +1,10 @@
+{
+  "uiVersion": 3,
+  "enabled": true,
+  "baseUrl": "./www/",
+  "files": [
+    "index.html",
+    "style.css",
+    "app.js"
+  ]
+}
