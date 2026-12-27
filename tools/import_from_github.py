@@ -80,7 +80,6 @@ def collect():
                     "asset_id": a["id"],
                     "asset": a["name"],
                     "size_kb": round(a["size"] / 1024),
-                    "downloads": a.get("download_count", 0),
                     "url": a["browser_download_url"],
                     "api_url": a["url"],
                 })
@@ -117,7 +116,7 @@ def main():
         p = r["package"]
         if p not in best or (r.get("versionCode") or 0) > (best[p].get("versionCode") or 0):
             best[p] = r
-    apps = sorted(best.values(), key=lambda r: (-r["downloads"], r["repo"].lower()))
+    apps = sorted(best.values(), key=lambda r: r["repo"].lower())
     print(f"  уникальных приложений: {len(apps)}")
 
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
