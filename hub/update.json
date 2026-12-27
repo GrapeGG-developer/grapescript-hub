@@ -1,0 +1,14 @@
+{
+  "versionCode": 5,
+  "versionName": "1.4.0",
+  "apkUrl": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v1.4.0/GrapeScriptHub-1.4.0.apk",
+  "sha256": "4cdd0c995aa4a100fd5c22f073b77ea33a3eacf37db4ebb5768bd00d0ae05c3a",
+  "sizeBytes": 140368,
+  "size": "0,1 МБ",
+  "mandatory": false,
+  "changelog": [
+    "Каталог собран из реальных релизов GitHub: 12 приложений",
+    "Пакет, версия и minSdk читаются из самих APK",
+    "GitHub-вход по Device Flow и зеркала приватных сборок"
+  ]
+}

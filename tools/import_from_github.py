@@ -1,0 +1,123 @@
+#!/usr/bin/env python3
+"""Собирает каталог приложений из GitHub-релизов GrapeScript.
+
+Для каждого репозитория берёт самый свежий релиз, выбирает release-сборку
+(не debug), читает packageName/versionCode из APK по HTTP Range и схлопывает
+дубликаты по packageName. Результат — server/github_apps.json.
+
+    python3 tools/import_from_github.py
+"""
+import json
+import os
+import re
+import sys
+import urllib.error
+import urllib.request
+from concurrent.futures import ThreadPoolExecutor
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from axml import badge_url  # noqa: E402
+
+OWNER = "GrapeGG-developer"
+TOKEN = open(os.path.expanduser("~/.gh_token")).read().strip()
+OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                   "server", "github_apps.json")
+
+
+def api(path):
+    req = urllib.request.Request(
+        "https://api.github.com" + path,
+        headers={"Authorization": f"Bearer {TOKEN}",
+                 "Accept": "application/vnd.github+json",
+                 "User-Agent": "grapescript-agent"})
+    with urllib.request.urlopen(req, timeout=40) as r:
+        return json.load(r)
+
+
+def is_debug(name):
+    return bool(re.search(r"debug|beta|exp|test", name, re.I))
+
+
+def pick(assets):
+    """Лучший APK в релизе: release-сборка, максимальный размер."""
+    apks = [a for a in assets if a["name"].lower().endswith(".apk")]
+    apks.sort(key=lambda a: (is_debug(a["name"]), -a["size"]))
+    return apks[0] if apks else None
+
+
+def collect():
+    repos = [r for r in api(f"/user/repos?per_page=100&sort=updated&affiliation=owner")
+             if not r["archived"]]
+    cands = []
+    for r in repos:
+        try:
+            rels = api(f"/repos/{OWNER}/{r['name']}/releases?per_page=10")
+        except urllib.error.HTTPError:
+            continue
+        for rel in rels:
+            a = pick(rel.get("assets", []))
+            if a:
+                cands.append({
+                    "repo": r["name"],
+                    "repo_desc": (r.get("description") or "").strip(),
+                    "topics": r.get("topics", []),
+                    "private": r["private"],
+                    "tag": rel.get("tag_name"),
+                    "published": rel.get("published_at") or rel.get("created_at"),
+                    "asset_id": a["id"],
+                    "asset": a["name"],
+                    "size_kb": round(a["size"] / 1024),
+                    "downloads": a.get("download_count", 0),
+                    "url": a["browser_download_url"],
+                    "api_url": a["url"],
+                })
+                break          # по репозиторию — только самый свежий релиз
+    return cands
+
+
+def badge(c):
+    src = c["api_url"] if c["private"] else c["url"]
+    info = badge_url(src, TOKEN if c["private"] else None)
+    c.update({k: info.get(k) for k in ("package", "versionCode", "versionName",
+                                      "label", "minSdk", "targetSdk")})
+    c["error"] = info.get("error")
+    return c
+
+
+def main():
+    print("→ опрашиваю релизы…")
+    cands = collect()
+    print(f"  репозиториев с APK: {len(cands)}")
+    print("→ читаю манифесты (Range-запросы)…")
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        rows = list(ex.map(badge, cands))
+
+    ok = [r for r in rows if r.get("package")]
+    bad = [r for r in rows if not r.get("package")]
+    print(f"  прочитано: {len(ok)}, ошибок: {len(bad)}")
+    for r in bad:
+        print("   ! ", r["repo"], r["asset"], "→", (r.get("error") or "нет манифеста")[:60])
+
+    # дубликаты по packageName: оставляем старший versionCode
+    best = {}
+    for r in ok:
+        p = r["package"]
+        if p not in best or (r.get("versionCode") or 0) > (best[p].get("versionCode") or 0):
+            best[p] = r
+    apps = sorted(best.values(), key=lambda r: (-r["downloads"], r["repo"].lower()))
+    print(f"  уникальных приложений: {len(apps)}")
+
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    json.dump({"owner": OWNER, "generatedAt": None, "apps": apps},
+              open(OUT, "w"), ensure_ascii=False, indent=2)
+    print(f"→ {OUT}")
+
+    print(f"\n{'пакет':<34}{'версия':<16}{'vC':>5}{'МБ':>7}  репозиторий")
+    print("-" * 88)
+    for a in apps:
+        print(f"{a['package'][:33]:<34}{str(a.get('versionName'))[:15]:<16}"
+              f"{a.get('versionCode') or 0:>5}{a['size_kb']/1024:>7.1f}  {a['repo']}")
+
+
+if __name__ == "__main__":
+    main()
