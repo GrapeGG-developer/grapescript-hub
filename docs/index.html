@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GrapeScript Hub — скачать APK</title>
+<meta name="description" content="Хаб экосистемы GrapeScript: каталог приложений, обновления и обязательный плагин GSP.">
+<style>
+  :root{
+    --bg:#0B0912; --card:#171029; --line:rgba(167,139,250,.18);
+    --grape:#8B5CF6; --grape2:#A66BFF; --mint:#38E8A6; --amber:#FFB35C;
+    --txt:#EFE9FF; --dim:#9C93B8;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;padding:28px 18px 48px;
+    background:radial-gradient(120% 70% at 50% -10%,#241645 0%,#0B0912 55%,#08060E 100%);
+    color:var(--txt);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    display:flex;flex-direction:column;align-items:center}
+  .wrap{width:100%;max-width:560px}
+  .brand{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+  .logo{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:22px;
+    background:linear-gradient(145deg,#A66BFF,#6D28D9);box-shadow:0 10px 28px rgba(124,58,237,.4)}
+  h1{font-size:24px;margin:0;letter-spacing:-.3px}
+  .brand span{display:block;font-size:12.5px;color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+  .card{background:linear-gradient(180deg,rgba(35,25,58,.92),rgba(20,14,36,.96));
+    border:1px solid var(--line);border-radius:22px;padding:22px;margin-bottom:16px;
+    box-shadow:0 24px 60px rgba(0,0,0,.5)}
+  .card h2{font-size:17px;margin:0 0 6px}
+  .card p{color:var(--dim);font-size:13.5px;margin:0 0 16px;line-height:1.6}
+  .dl{display:flex;flex-direction:column;gap:10px}
+  a.btn{display:flex;align-items:center;justify-content:space-between;gap:12px;text-decoration:none;
+    padding:15px 18px;border-radius:15px;font-weight:700;font-size:15.5px;color:#fff;
+    background:linear-gradient(135deg,#A66BFF,#7C3AED);box-shadow:0 10px 26px rgba(124,58,237,.35)}
+  a.btn.mint{background:linear-gradient(135deg,#4BE3B0,#16A97D);box-shadow:0 10px 26px rgba(22,169,125,.3)}
+  a.btn .meta{font-weight:500;font-size:12.5px;opacity:.85;white-space:nowrap}
+  ol{padding-left:20px;margin:0;font-size:13.5px;color:var(--dim);line-height:1.75}
+  ol b{color:var(--txt)}
+  code{background:rgba(139,92,246,.14);padding:2px 7px;border-radius:7px;font-size:12.5px;
+    color:#D6C6FF;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+  .pill{display:inline-flex;gap:7px;align-items:center;margin:0 0 14px;padding:7px 13px;border-radius:999px;
+    font-size:12.5px;font-weight:600;color:var(--mint);background:rgba(56,232,166,.09);
+    border:1px solid rgba(56,232,166,.28)}
+  .note{font-size:12.5px;color:var(--dim);margin-top:14px;line-height:1.6}
+  .note a{color:var(--grape2);text-decoration:none}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row a{flex:1 1 160px;text-align:center;padding:12px;border-radius:13px;text-decoration:none;
+    color:var(--txt);background:rgba(139,92,246,.12);border:1px solid var(--line);font-size:13.5px;font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brand">
+    <div class="logo">🍇</div>
+    <div>
+      <h1>GrapeScript Hub</h1>
+      <span>Центр управления экосистемой</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="pill">● версия 1.3.0 · 138 КБ · Android 7.0+</div>
+    <h2>Скачать хаб</h2>
+    <p>Каталог всех продуктов GrapeScript, установка и обновления в один тап, новости компании и хот-релоад интерфейса.</p>
+    <div class="dl">
+      <a class="btn" href="apk/GrapeScriptHub-1.3.0.apk" download="GrapeScriptHub-1.3.0.apk">
+        <span>⬇ Скачать GrapeScriptHub.apk</span><span class="meta">138 КБ</span>
+      </a>
+      <a class="btn mint" href="apk/GrapeScriptGSP-1.0.0.apk" download="GrapeScriptGSP-1.0.0.apk">
+        <span>⚙ Скачать плагин GSP</span><span class="meta">95 КБ</span>
+      </a>
+    </div>
+    <div class="note">Файлы отдаются с этого сайта с расширением <code>.apk</code> — браузер сохранит их
+      правильно, без переименования в <code>.bin</code>.</div>
+  </div>
+
+  <div class="card">
+    <h2>Порядок установки</h2>
+    <ol>
+      <li>Поставь <b>GSP</b> — это обязательный плагин экосистемы.</li>
+      <li>Открой GSP и активируй его кодом <code>GRAPE-2026</code>.</li>
+      <li>Поставь <b>хаб</b> и разреши установку из этого источника, когда система спросит.</li>
+      <li>Без активного плагина хаб показывает экран блокировки — это защита, а не ошибка.</li>
+    </ol>
+    <div class="note">Нужен Android 7.0 и новее. Если браузер предупреждает про неизвестный источник —
+      это нормально для установки вне Google Play, разрешение выдаётся в настройках.</div>
+  </div>
+
+  <div class="row">
+    <a href="https://github.com/GrapeGG-developer/grapescript-hub/releases">Все релизы</a>
+    <a href="https://github.com/GrapeGG-developer/grapescript-hub">Исходники</a>
+  </div>
+
+</div>
+</body>
+</html>
