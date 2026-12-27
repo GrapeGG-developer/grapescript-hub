@@ -1,13 +1,14 @@
 {
-  "versionCode": 7,
-  "versionName": "1.5.1",
-  "apkUrl": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v1.5.1/GrapeScriptHub-1.5.1.apk",
-  "sha256": "4804c92a103acc7721bb69aaa23f2fcad13508842231d921cad4f8474fe2e99f",
+  "versionCode": 8,
+  "versionName": "1.5.2",
+  "apkUrl": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v1.5.2/GrapeScriptHub-1.5.2.apk",
+  "sha256": "1b0c1d3d79439ce4a3c5c7c9b96644fb19a3da1ec0a6887b46359a1538ae89f8",
   "sizeBytes": 144464,
   "size": "0,1 МБ",
   "mandatory": false,
   "changelog": [
-    "Тема Aero включается и на установленных приложениях",
+    "Год основания: ноябрь 2025",
+    "Тема Aero применяется на установленных сборках",
     "Переключатель тем: Aero · тёмная · светлая"
   ]
 }
