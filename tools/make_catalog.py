@@ -16,7 +16,8 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OWNER = "GrapeGG-developer"
 MIRROR_REPO = "grapescript-hub"          # публичное зеркало для приватных APK
-MIRROR_TAG = "v1.3.0"
+MIRROR_TAG = "v1.3.0"          # приватные зеркала остаются здесь
+HUB_TAG = "v1.5.0"              # актуальный релиз хаба
 
 SDK_TO_ANDROID = {21: "5.0", 22: "5.1", 23: "6.0", 24: "7.0", 25: "7.1",
                   26: "8.0", 27: "8.1", 28: "9", 29: "10", 30: "11",
@@ -158,7 +159,7 @@ def main():
     content = json.load(open(content_path))
 
     ver = {4: "1.3.0", 5: "1.4.0"}
-    hub_version = "1.3.0"
+    hub_version = "1.5.0"
     gsp_version = "1.0.0"
 
     existing = {a["id"]: a for a in content["android"]}
@@ -175,7 +176,7 @@ def main():
         "highlights": ["Каталог всех продуктов GrapeScript в одном месте",
                        "Самообновление без маркетов", "Офлайн-кэш новостей и каталога"],
         "url": (f"https://github.com/{OWNER}/{MIRROR_REPO}/releases/download/"
-                f"v{hub_version}/GrapeScriptHub-{hub_version}.apk"),
+                f"{HUB_TAG}/GrapeScriptHub-{hub_version}.apk"),
     })
     gsp.update({
         "id": "gsp-plugin", "name": "GSP — плагин GrapeScript", "version": gsp_version,
@@ -187,7 +188,7 @@ def main():
         "highlights": ["Проверка подписи и активация", "Журнал событий приложения",
                        "Расширения UI и контроля версий"],
         "url": (f"https://github.com/{OWNER}/{MIRROR_REPO}/releases/download/"
-                f"v{hub_version}/GrapeScriptGSP-{gsp_version}.apk"),
+                f"{HUB_TAG}/GrapeScriptGSP-{gsp_version}.apk"),
     })
 
     catalog = [e for e in (hub, gsp) if e]

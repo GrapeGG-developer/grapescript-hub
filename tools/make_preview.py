@@ -26,7 +26,7 @@ MOCK = """/* Мок Android-моста — только для превью в �
         versionName: '1.0.0', versionCode: 1, packageName: 'com.grapescript.hub',
         sdk: 34, device: 'Web preview',
         contentUrl: store.get('content_url', ''), updateUrl: store.get('update_url', ''),
-        theme: store.get('theme', 'dark'), canInstall: true, cachedAt: 0
+        theme: store.get('theme', 'aero'), canInstall: true, cachedAt: 0
       });
     },
     bundledContent() { return JSON.stringify(CONTENT); },

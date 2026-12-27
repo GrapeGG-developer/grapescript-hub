@@ -1,5 +1,5 @@
 {
-  "uiVersion": 3,
+  "uiVersion": 4,
   "enabled": true,
   "baseUrl": "./www/",
   "files": [

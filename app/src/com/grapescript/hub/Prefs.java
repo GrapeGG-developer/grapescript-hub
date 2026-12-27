@@ -32,7 +32,7 @@ public final class Prefs {
     }
     static long cachedContentAt(Context c) { return sp(c).getLong(CONTENT_AT, 0L); }
 
-    static String getTheme(Context c) { return get(c, THEME, "dark"); }
+    static String getTheme(Context c) { return get(c, THEME, "aero"); }
     static void setTheme(Context c, String mode) { put(c, THEME, mode); }
 
     static long updateCheckedAt(Context c) { return sp(c).getLong(CHECKED_AT, 0L); }

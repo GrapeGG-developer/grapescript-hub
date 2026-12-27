@@ -19,7 +19,7 @@
     appsTab: 'android',
     query: '',
     tag: null,
-    theme: 'dark',
+    theme: 'aero',
     favorites: new Set(),
     update: null,
     gsp: {},
@@ -262,11 +262,11 @@
   /* ------------------------------------------------------- theme */
 
   function applyTheme(mode) {
-    S.theme = mode === 'light' ? 'light' : 'dark';
+    S.theme = (mode === 'light' || mode === 'dark') ? mode : 'aero';
     document.body.setAttribute('data-theme', S.theme);
     localStorage.setItem('theme', S.theme);
     const btn = document.getElementById('themeBtn');
-    if (btn) btn.innerHTML = ico(S.theme === 'light' ? 'moon' : 'sun');
+    if (btn) btn.innerHTML = ico(S.theme === 'dark' ? 'sun' : 'moon');
     try { N.setTheme(S.theme); } catch (e) {}
   }
 
@@ -967,6 +967,7 @@
       <div class="field" style="margin-top:0">
         <label>Тема</label>
         <div class="segmented" style="margin:8px 0 0">
+          <button class="${S.theme === 'aero' ? 'on' : ''}" data-action="set-theme" data-mode="aero">${ico('globe')} Aero</button>
           <button class="${S.theme === 'dark' ? 'on' : ''}" data-action="set-theme" data-mode="dark">${ico('moon')} Тёмная</button>
           <button class="${S.theme === 'light' ? 'on' : ''}" data-action="set-theme" data-mode="light">${ico('sun')} Светлая</button>
         </div>
@@ -1253,7 +1254,7 @@
         go(action.split(':')[1]); break;
 
       case 'back': back(); break;
-      case 'theme': applyTheme(S.theme === 'dark' ? 'light' : 'dark'); break;
+      case 'theme': applyTheme(S.theme === 'aero' ? 'dark' : (S.theme === 'dark' ? 'light' : 'aero')); break;
       case 'set-theme': applyTheme(el.dataset.mode); render(); break;
 
       case 'refresh':
@@ -1403,7 +1404,7 @@
 
   function boot() {
     try { S.env = JSON.parse(N.env()); } catch (e) { S.env = {}; }
-    applyTheme(localStorage.getItem('theme') || S.env.theme || 'dark');
+    applyTheme(localStorage.getItem('theme') || S.env.theme || 'aero');
     loadFavs();
     initContent();
     try { S.hot = JSON.parse(N.hotStatus() || '{}'); } catch (e) { S.hot = {}; }
