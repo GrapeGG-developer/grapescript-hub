@@ -327,6 +327,35 @@ source tools/gh.sh && gh_api /user     # токен живёт в перемен
 Агент работает через `$GH_TOKEN`, а не через файл. Подробности и риски — в ответе чата;
 файл удаляется командой `rm ~/.gh_token`, токен отзывается на github.com/settings/tokens.
 
+## 11.3. Где всё лежит (настоящие адреса)
+
+Репозиторий: **github.com/GrapeGG-developer/grapescript-hub** (публичный).
+
+| что | адрес |
+|---|---|
+| каталог и новости | `https://raw.githubusercontent.com/GrapeGG-developer/grapescript-hub/main/hub/content.json` |
+| манифест обновлений | `https://raw.githubusercontent.com/GrapeGG-developer/grapescript-hub/main/hub/update.json` |
+| хот-релоад | `https://raw.githubusercontent.com/GrapeGG-developer/grapescript-hub/main/hub/hot.json` |
+| файлы UI | `https://raw.githubusercontent.com/GrapeGG-developer/grapescript-hub/main/hub/www/` |
+| релизы с APK | `https://github.com/GrapeGG-developer/grapescript-hub/releases` |
+
+Каталог наполняется из настоящих релизов аккаунта: 12 приложений + хаб + GSP.
+Пакет, `versionCode`, `versionName`, `minSdk` и размер берутся из самих APK
+(HTTP Range + разбор бинарного `AndroidManifest.xml`, ~120 КБ трафика на APK).
+
+Обновление каталога:
+
+```bash
+python3 tools/import_from_github.py     # опросить релизы, прочитать манифесты APK
+python3 tools/make_catalog.py           # пересобрать content.json
+python3 tools/sync_site.py              # разложить в server/ и vercel/
+cp server/content.json hub/content.json && cp server/www/* hub/www/
+git commit -am "catalog" && git push
+```
+
+Приватные репозитории (Arena, Eclipse, Purple Hub) раздаются через **зеркало**
+в релизе `v1.3.0` — так ссылка остаётся публичной, а исходный репозиторий закрытым.
+
 ## 12. Чеклист перед раздачей
 
 - [ ] заменить демо-контент и названия продуктов на реальные;

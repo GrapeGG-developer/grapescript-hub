@@ -8,6 +8,7 @@ GrapeScript Hub + GSP — установка за 4 шага
 Шаг 1. Установите плагин
 ------------------------
 Файл: GrapeScriptGSP-1.0.0.apk
+Скачать: https://github.com/GrapeGG-developer/grapescript-hub/releases
 
 Android может ругаться «приложение из неизвестного источника».
 Разрешите установку для файлового менеджера / браузера, из которого открываете APK:
@@ -24,6 +25,7 @@ Android может ругаться «приложение из неизвест
 Шаг 3. Установите хаб
 ---------------------
 Файл: GrapeScriptHub-1.3.0.apk
+Скачать: https://github.com/GrapeGG-developer/grapescript-hub/releases
 
 При первом запуске хаб проверит:
   • установлен ли плагин;
