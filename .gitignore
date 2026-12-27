@@ -19,3 +19,7 @@ android-sdk/
 .gh_token
 secrets/
 .env
+
+# python-кэш
+__pycache__/
+*.pyc
