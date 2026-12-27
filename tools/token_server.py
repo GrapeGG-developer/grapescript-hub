@@ -121,15 +121,51 @@ def form_page(msg: str = "") -> bytes:
     return page(
         f"""<div class="sub">Вставь fine-grained PAT — он попадёт в <span class="mono">~/.gh_token</span>
 (права 600, вне git-репозитория) и станет переменной <span class="mono">GH_TOKEN</span>.</div>
-<form method="POST" action="/save">
-  <label for="t">GitHub token</label>
-  <input id="t" name="t" type="password" placeholder="github_pat_… или ghp_…"
-         autocomplete="off" spellcheck="false" required>
-  {key_field}
-  <button type="submit">Сохранить и проверить</button>
-</form>
+<label for="t">GitHub token</label>
+<input id="t" name="t" type="password" placeholder="github_pat_… или ghp_…"
+       autocomplete="off" spellcheck="false">
+{key_field}
+<button id="go" type="button">Сохранить и проверить</button>
+<div id="live" class="err" style="display:none"></div>
 {status}
 <div class="hint">{msg}</div>
+<script>
+(function () {{
+  var btn = document.getElementById('go');
+  var box = document.getElementById('live');
+  function say(text, ok) {{
+    box.style.display = 'block';
+    box.textContent = text;
+    box.style.background = ok ? 'rgba(56,232,166,.1)' : 'rgba(255,99,132,.1)';
+    box.style.borderColor = ok ? 'rgba(56,232,166,.3)' : 'rgba(255,99,132,.3)';
+    box.style.color = ok ? '#38E8A6' : '#FFB3C6';
+  }}
+  btn.addEventListener('click', function () {{
+    var t = document.getElementById('t');
+    var k = document.getElementById('k');
+    if (!t || !t.value.trim()) {{ say('Вставь токен в поле выше.'); t && t.focus(); return; }}
+    btn.disabled = true; btn.textContent = 'Проверяю на github.com…';
+    var body = new URLSearchParams();
+    body.set('t', t.value.trim());
+    if (k) body.set('k', k.value);
+    fetch('save', {{ method: 'POST', body: body, mode: 'cors' }})
+      .then(function (r) {{ return r.text().then(function (h) {{ return [r.status, h]; }}); }})
+      .then(function (res) {{
+        var code = res[0], htmlText = res[1];
+        if (code === 200) {{
+          document.open(); document.write(htmlText); document.close();
+        }} else {{
+          var open = '<div class="err">', i1 = htmlText.indexOf(open), i2 = htmlText.indexOf("</div>", i1 >= 0 ? i1 : 0);
+          var m = i1 >= 0 && i2 > i1 ? [null, htmlText.slice(i1 + open.length, i2)] : null;
+          say(m ? m[1] : 'Не сохранил — код ' + code);
+          btn.disabled = false; btn.textContent = 'Сохранить и проверить';
+        }}
+      }})
+      .catch(function (e) {{ say('Нет связи со страницей: ' + e.message); btn.disabled = false;
+        btn.textContent = 'Сохранить и проверить'; }});
+  }});
+}})();
+</script>
 <div class="hint">
 Какой токен нужен: <b>Fine-grained</b>, Repository access → выбери свои репозитории,
 Repository permissions → <span class="mono">Contents: Read and write</span>
@@ -179,10 +215,25 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
-        self.send_header("X-Frame-Options", "SAMEORIGIN")
+        # без X-Frame-Options: превью открывается в iframe с другим origin
         self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
         self.end_headers()
         self.wfile.write(body)
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
+
+    def do_HEAD(self):
+        self.send_response(200)
+        self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.end_headers()
 
     def do_GET(self):
         if self.path == "/status":
