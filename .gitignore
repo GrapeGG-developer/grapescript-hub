@@ -14,3 +14,8 @@ android-sdk/
 .local/
 
 .DS_Store
+
+# секреты — никогда в git
+.gh_token
+secrets/
+.env
