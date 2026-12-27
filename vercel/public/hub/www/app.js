@@ -1404,7 +1404,14 @@
 
   function boot() {
     try { S.env = JSON.parse(N.env()); } catch (e) { S.env = {}; }
-    applyTheme(localStorage.getItem('theme') || S.env.theme || 'aero');
+    // один раз мигрируем на новую тему: у старых установок в prefs/localStorage
+    // лежит 'dark', и это не выбор пользователя, а значение по умолчанию.
+    if (localStorage.getItem('uiThemeRev') !== '2') {
+      localStorage.setItem('theme', 'aero');
+      localStorage.setItem('uiThemeRev', '2');
+      try { N.setTheme('aero'); } catch (e) {}
+    }
+    applyTheme(localStorage.getItem('theme') || 'aero');
     loadFavs();
     initContent();
     try { S.hot = JSON.parse(N.hotStatus() || '{}'); } catch (e) { S.hot = {}; }

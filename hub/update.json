@@ -1,14 +1,13 @@
 {
-  "versionCode": 6,
-  "versionName": "1.5.0",
-  "apkUrl": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v1.5.0/GrapeScriptHub-1.5.0.apk",
-  "sha256": "a4a70bc1ff0d5c8045d917ec649faba70d7d65bf882f308fbe054aa4dcc3b9f9",
+  "versionCode": 7,
+  "versionName": "1.5.1",
+  "apkUrl": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v1.5.1/GrapeScriptHub-1.5.1.apk",
+  "sha256": "4804c92a103acc7721bb69aaa23f2fcad13508842231d921cad4f8474fe2e99f",
   "sizeBytes": 144464,
   "size": "0,1 МБ",
   "mandatory": false,
   "changelog": [
-    "Новый дизайн — Frutiger Aero: аква-глянец, стеклянные панели, пузыри",
-    "Три темы на выбор: Aero, тёмная, светлая",
-    "Реальные цифры в статистике и год основания 2025"
+    "Тема Aero включается и на установленных приложениях",
+    "Переключатель тем: Aero · тёмная · светлая"
   ]
 }
