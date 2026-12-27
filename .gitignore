@@ -1,0 +1,16 @@
+# сборка и артефакты
+build/
+*.idsig
+
+# превью веб-слоя и скриншоты — генерируются скриптами
+preview/
+
+# ключи подписи не коммитим (в CI — через секреты)
+keystore/*.jks
+keystore/*.keystore
+
+# локальный Android SDK
+android-sdk/
+.local/
+
+.DS_Store

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.grapescript.gsp">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Разрешения уровня signature: провайдер GSP доступен только приложениям,
+         подписанным тем же сертификатом, что и сам плагин. -->
+    <permission android:name="com.grapescript.gsp.READ"
+        android:protectionLevel="signature"
+        android:label="GSP read access" />
+    <permission android:name="com.grapescript.gsp.WRITE"
+        android:protectionLevel="signature"
+        android:label="GSP write access" />
+    <uses-permission android:name="com.grapescript.gsp.READ" />
+    <uses-permission android:name="com.grapescript.gsp.WRITE" />
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@drawable/ic_launcher"
+        android:allowBackup="false"
+        android:supportsRtl="true"
+        android:theme="@style/GspTheme">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <provider
+            android:name=".GspProvider"
+            android:authorities="com.grapescript.gsp.provider"
+            android:exported="true"
+            android:readPermission="com.grapescript.gsp.READ"
+            android:writePermission="com.grapescript.gsp.WRITE" />
+    </application>
+</manifest>
