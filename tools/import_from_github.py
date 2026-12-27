@@ -19,7 +19,19 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from axml import badge_url  # noqa: E402
 
 OWNER = "GrapeGG-developer"
-TOKEN = open(os.path.expanduser("~/.gh_token")).read().strip()
+def _token():
+    """Токен: env GH_PAT / GH_TOKEN → файл ~/.gh_token → пусто (публичные запросы)."""
+    for env in ("GH_PAT", "GH_TOKEN", "GITHUB_TOKEN"):
+        if os.environ.get(env):
+            return os.environ[env].strip()
+    try:
+        return open(os.path.expanduser("~/.gh_token")).read().strip()
+    except FileNotFoundError:
+        return ""
+
+
+TOKEN = _token()
+EXCLUDE = {"grapescript-hub"}      # наш же репозиторий раздачи
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                    "server", "github_apps.json")
 
@@ -27,9 +39,10 @@ OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
 def api(path):
     req = urllib.request.Request(
         "https://api.github.com" + path,
-        headers={"Authorization": f"Bearer {TOKEN}",
-                 "Accept": "application/vnd.github+json",
+        headers={"Accept": "application/vnd.github+json",
                  "User-Agent": "grapescript-agent"})
+    if TOKEN:
+        req.add_header("Authorization", f"Bearer {TOKEN}")
     with urllib.request.urlopen(req, timeout=40) as r:
         return json.load(r)
 
@@ -47,7 +60,7 @@ def pick(assets):
 
 def collect():
     repos = [r for r in api(f"/user/repos?per_page=100&sort=updated&affiliation=owner")
-             if not r["archived"]]
+             if not r["archived"] and r["name"] not in EXCLUDE]
     cands = []
     for r in repos:
         try:

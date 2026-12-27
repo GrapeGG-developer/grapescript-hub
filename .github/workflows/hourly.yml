@@ -1,0 +1,66 @@
+name: hourly refresh
+
+# Бот просыпается каждый час, смотрит на релизы GrapeScript в GitHub,
+# пересобирает каталог, проверяет ссылки на APK и — если менялся веб-слой —
+# поднимает uiVersion, чтобы установленные приложения подхватили новый UI.
+
+on:
+  schedule:
+    - cron: "0 * * * *"      # каждый час, в :00 UTC
+  workflow_dispatch:          # и вручную кнопкой
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hourly
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Обновить каталог, сайт и hot.json
+        env:
+          # GH_PAT — секрет репозитория (fine-grained токен владельца).
+          # Если его нет, бот работает на GITHUB_TOKEN и видит только публичные репозитории.
+          GH_PAT: ${{ secrets.GH_PAT }}
+          GH_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+        run: python3 tools/refresh.py
+
+      - name: Закоммитить, если что-то изменилось
+        run: |
+          git config user.name  "GrapeScript Bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "изменений нет"
+            exit 0
+          fi
+          git commit -m "chore(auto): плановое обновление каталога [skip ci]"
+          git push
+
+      - name: Итог
+        if: always()
+        run: |
+          echo "### Плановое обновление" >> $GITHUB_STEP_SUMMARY
+          python3 - <<'PY' >> $GITHUB_STEP_SUMMARY
+          import json, os
+          c = json.load(open("hub/content.json", encoding="utf-8"))
+          h = json.load(open("hub/hot.json", encoding="utf-8"))
+          u = json.load(open("hub/update.json", encoding="utf-8"))
+          print(f"- приложений в каталоге: **{len(c['android'])}**")
+          print(f"- данных от: {c.get('updatedAt')}")
+          print(f"- hot uiVersion: **{h['uiVersion']}**")
+          print(f"- актуальный хаб: **{u['versionName']}** (code {u['versionCode']})")
+          PY
