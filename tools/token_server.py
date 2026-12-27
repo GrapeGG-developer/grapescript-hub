@@ -208,7 +208,8 @@ def err_page(msg: str, code: int) -> bytes:
 
 
 class H(BaseHTTPRequestHandler):
-    server_version = "GS-TokenUI/1.0"
+    server_version = "GS-TokenUI/1.1"
+    protocol_version = "HTTP/1.1"
 
     def _send(self, body: bytes, code: int = 200, ctype: str = "text/html; charset=utf-8"):
         self.send_response(code)
@@ -219,6 +220,7 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Referrer-Policy", "no-referrer")
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Content-Length", "0")
         self.end_headers()
         self.wfile.write(body)
 
@@ -227,12 +229,15 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
         self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Content-Length", "0")
         self.end_headers()
 
     def do_HEAD(self):
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
+        self.send_header("Content-Length", "0")
         self.send_header("Cache-Control", "no-store")
+        self.send_header("Access-Control-Allow-Origin", "*")
         self.end_headers()
 
     def do_GET(self):
