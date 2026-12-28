@@ -23,7 +23,7 @@ MOCK = """/* Мок Android-моста — только для превью в �
   window.HubNative = {
     env() {
       return JSON.stringify({
-        versionName: '1.0.0', versionCode: 1, packageName: 'com.grapescript.hub',
+        versionName: '1.8.0', versionCode: 11, packageName: 'com.grapescript.hub',
         sdk: 34, device: 'Web preview',
         contentUrl: store.get('content_url', ''), updateUrl: store.get('update_url', ''),
         theme: store.get('theme', 'aero'), canInstall: true, cachedAt: 0
