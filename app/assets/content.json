@@ -51,11 +51,11 @@
     ],
     "stats": [
       {
-        "value": "43",
+        "value": "46",
         "label": "проектов"
       },
       {
-        "value": "15+28",
+        "value": "15+31",
         "label": "Android + ПК/веб"
       },
       {
@@ -1070,6 +1070,75 @@
       "kind": "project",
       "packageName": "",
       "external": true
+    },
+    {
+      "id": "gem-engine",
+      "name": "gem-engine",
+      "version": "Rust",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "G",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "ПК"
+      ],
+      "desc": "A Flash Player emulator written in Rust",
+      "highlights": [
+        "Язык: Rust",
+        "Обновлён: 2026-12-28"
+      ],
+      "url": "https://github.com/GrapeGG-developer/gem-engine",
+      "webUrl": "https://github.com/GrapeGG-developer/gem-engine",
+      "kind": "project",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "grapescipt-corporation-branding",
+      "name": "GrapeScipt-Corporation-Branding-",
+      "version": "—",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "G",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "ПК"
+      ],
+      "desc": "\"GrapeScipt\\GS\"",
+      "highlights": [
+        "Язык: —",
+        "Обновлён: 2026-12-28"
+      ],
+      "url": "https://github.com/GrapeGG-developer/GrapeScipt-Corporation-Branding-",
+      "webUrl": "https://github.com/GrapeGG-developer/GrapeScipt-Corporation-Branding-",
+      "kind": "project",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "wheely2-remaster",
+      "name": "wheely2-remaster",
+      "version": "Python",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "W",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "ПК"
+      ],
+      "desc": "Wheely 2 Remaster: custom .w2r format, Ruffle fork launcher, and GitHub Releases auto-updater",
+      "highlights": [
+        "Язык: Python",
+        "Обновлён: 2026-12-28"
+      ],
+      "url": "https://github.com/GrapeGG-developer/wheely2-remaster",
+      "webUrl": "https://github.com/GrapeGG-developer/wheely2-remaster",
+      "kind": "project",
+      "packageName": "",
+      "external": true
     }
   ],
   "news": [
@@ -1150,6 +1219,15 @@
     "pitch": "GSP — системный плагин экосистемы: активация продуктов, единый конфиг и журнал событий. Хаб не работает без активного GSP."
   },
   "releases": [
+    {
+      "version": "2.0.0",
+      "date": "пульт в облаке (28.12.2026)",
+      "items": [
+        "Пульт задеплоен: https://grapescript-control.vercel.app — публичный API, веб-консоль, база Turso подключена через переменные окружения Vercel.",
+        "Проверено в облаке: устройство регистрируется, команда доставляется и подтверждается, диагностика приносит пакеты, флаги читаются, публикация делает **настоящий коммит в GitHub**.",
+        "GSP 1.1.1 и GSP Admin 1.0.1 переключены на облачный адрес и опубликованы."
+      ]
+    },
     {
       "version": "1.8.0",
       "date": "28.12.2026",

@@ -3,6 +3,45 @@
   "generatedAt": null,
   "projects": [
     {
+      "id": "gem-engine",
+      "repo": "gem-engine",
+      "name": "gem-engine",
+      "desc": "A Flash Player emulator written in Rust",
+      "platform": "desktop",
+      "language": "Rust",
+      "stars": 0,
+      "pushed": "2026-12-28",
+      "site": "",
+      "url": "https://github.com/GrapeGG-developer/gem-engine",
+      "kind": "project"
+    },
+    {
+      "id": "grapescipt-corporation-branding",
+      "repo": "GrapeScipt-Corporation-Branding-",
+      "name": "GrapeScipt-Corporation-Branding-",
+      "desc": "\"GrapeScipt\\GS\"",
+      "platform": "desktop",
+      "language": "",
+      "stars": 0,
+      "pushed": "2026-12-28",
+      "site": "",
+      "url": "https://github.com/GrapeGG-developer/GrapeScipt-Corporation-Branding-",
+      "kind": "project"
+    },
+    {
+      "id": "wheely2-remaster",
+      "repo": "wheely2-remaster",
+      "name": "wheely2-remaster",
+      "desc": "Wheely 2 Remaster: custom .w2r format, Ruffle fork launcher, and GitHub Releases auto-updater",
+      "platform": "desktop",
+      "language": "Python",
+      "stars": 0,
+      "pushed": "2026-12-28",
+      "site": "",
+      "url": "https://github.com/GrapeGG-developer/wheely2-remaster",
+      "kind": "project"
+    },
+    {
       "id": "freellm",
       "repo": "FreeLLM",
       "name": "FreeLLM",
