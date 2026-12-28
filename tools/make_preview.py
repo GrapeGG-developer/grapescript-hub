@@ -39,6 +39,8 @@ MOCK = """/* Мок Android-моста — только для превью в �
         window.HubCB && HubCB.onHttp(id, 200, t)
       ).catch(e => window.HubCB && HubCB.onHttp(id, 0, String(e)));
     },
+    openPackage(p) { return true; },
+    uninstallPackage(p) { return true; },
     gspStatus() {
       const q = location.search;
       const installed = q.indexOf('gsp=none') < 0;
@@ -52,7 +54,7 @@ MOCK = """/* Мок Android-моста — только для превью в �
     },
     gspEvent(json) { return true; },
     openGsp() { alert('Здесь откроется приложение GrapeScript GSP (только на устройстве)'); return true; },
-    installedVersions() { return JSON.stringify({ 'com.grapescript.notes': '1.3.0' }); },
+    installedVersions() { return JSON.stringify({ 'lol.purple.highlight': '2.1.0.0', 'grp.gs.glink': '3.3.20.0.0.0' }); },
     ghStatus() { return JSON.stringify({ connected: false, login: '', clientId: '', privateAccess: false }); },
     ghSetClientId() {}, ghSignOut() { window.HubCB && HubCB.onGhSignedOut(); },
     ghStartAuth() { window.HubCB && HubCB.onGhCode(JSON.stringify({ userCode: 'A1B2-C3D4', uri: 'https://github.com/login/device' })); },

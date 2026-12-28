@@ -352,6 +352,33 @@ public class NativeBridge {
         return out.toString();
     }
 
+    /** Открывает установленное приложение по имени пакета. */
+    @JavascriptInterface
+    public boolean openPackage(String pkg) {
+        try {
+            Intent i = activity.getPackageManager().getLaunchIntentForPackage(pkg);
+            if (i == null) return false;
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            activity.startActivity(i);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    /** Системный диалог удаления приложения. */
+    @JavascriptInterface
+    public boolean uninstallPackage(String pkg) {
+        try {
+            Intent i = new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + pkg));
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            activity.startActivity(i);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
     // ---------------------------------------------------------------- GitHub
 
     @JavascriptInterface

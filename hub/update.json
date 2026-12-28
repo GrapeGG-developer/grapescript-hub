@@ -1,14 +1,15 @@
 {
-  "versionCode": 9,
-  "versionName": "1.6.0",
-  "apkUrl": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v1.6.0/GrapeScriptHub-1.6.0.apk",
-  "sha256": "c524ca711436b15aa919204def2e2215392ce478082448bb31ad06cae4ade031",
-  "sizeBytes": 144464,
+  "versionCode": 10,
+  "versionName": "1.7.0",
+  "apkUrl": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v1.7.0/GrapeScriptHub-1.7.0.apk",
+  "sha256": "cc3250a4e007832ab338bfe54e6602e90d3e95ce77710ae5ff62928d0fa4a550",
+  "sizeBytes": 148560,
   "size": "0,1 МБ",
   "mandatory": false,
   "changelog": [
-    "Экран «Что нового» с историей версий",
-    "Проверка обновлений приложений по установленным версиям",
-    "Карточка «Версии и обновления» в настройках"
+    "Поиск 2.0: история запросов и фильтр «обновления»",
+    "Экран «Установлено»: открыть, обновить, удалить",
+    "Remote config: стоп-кран, минимальная версия, флаги разделов",
+    "Аналитика на устройстве с кнопкой сброса"
   ]
 }

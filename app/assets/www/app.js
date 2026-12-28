@@ -24,6 +24,8 @@
     update: null,
     gsp: {},
     installed: {},
+    onlyUpdates: false,
+    qHistory: [],
     hot: {},
     gh: {},
     ghPriv: false,
@@ -96,6 +98,47 @@
     return '';
   }
 
+  /** Флаги из content.json (поле flags) — включение функций без релиза. */
+  function flags() {
+    return Object.assign({
+      desktopTab: true,
+      whatsNew: true,
+      notice: '',
+      minHubVersionCode: 0,
+      killSwitch: false
+    }, S.content.flags || {});
+  }
+
+  /** Блокировка по remote config: kill switch или слишком старый хаб. */
+  function blockedByConfig() {
+    const f = flags();
+    const code = Number(S.env.versionCode || 0);
+    if (f.killSwitch) return 'off';
+    if (f.minHubVersionCode && code && code < Number(f.minHubVersionCode)) return 'old';
+    return '';
+  }
+
+  function pvBlocked(kind) {
+    const f = flags();
+    const n = esc(f.notice || 'Работы на стороне сервера. Вернись чуть позже.');
+    const head = kind === 'old' ? 'Нужно обновить хаб' : 'Сервис временно приостановлен';
+    const sub = kind === 'old'
+      ? `Текущая версия ${esc(S.env.versionName || '')} устарела. Требуется code ${esc(String(f.minHubVersionCode))} или новее.`
+      : n;
+    return `
+    <div class="gate">
+      <div class="gate-card">
+        <div class="gate-ico">${ico('shield')}</div>
+        <h2>${head}</h2>
+        <p class="gate-hint">${sub}</p>
+        <div class="gate-actions">
+          ${S.env.updateUrl ? `<button class="btn btn-primary btn-block" data-action="check-update">${ico('download')} Скачать обновление</button>` : ''}
+          <button class="btn btn-ghost btn-block" data-action="go:settings">Настройки</button>
+        </div>
+      </div>
+    </div>`;
+  }
+
   function cmpVer(a, b) {
     const pa = String(a || '').split('.').map((x) => parseInt(x, 10) || 0);
     const pb = String(b || '').split('.').map((x) => parseInt(x, 10) || 0);
@@ -108,6 +151,7 @@
 
   /** Минимальная телеметрия: событие уходит в журнал GSP (если он активен). */
   function logEvent(name, props) {
+    try { statsBump(name); } catch (e) {}
     try {
       const payload = Object.assign({ event: name }, props || {});
       N.gspEvent(JSON.stringify(payload));
@@ -304,7 +348,8 @@
       news: arr(c.news),
       roadmap: arr(c.roadmap),
       releases: arr(c.releases),
-      gsp: c.gsp || {}
+      gsp: c.gsp || {},
+      flags: c.flags || {}
     };
   }
 
@@ -446,11 +491,20 @@
     roadmap: () => pvRoadmap(),
     updates: () => pvUpdates(),
     whatsnew: () => pvWhatsNew(),
+    installed: () => pvInstalled(),
+    analytics: () => pvAnalytics(),
     settings: () => pvSettings(),
     devgate: () => pvDevGate()
   };
 
   function render() {
+    const cfgBlock = blockedByConfig();
+    if (cfgBlock && !(S.stack.length && S.stack[S.stack.length - 1].name === 'settings')) {
+      document.body.classList.remove('gated');
+      view.innerHTML = pvBlocked(cfgBlock);
+      document.querySelectorAll('.tab').forEach((t) => t.classList.remove('is-active'));
+      return;
+    }
     if (S.gated) {
       const gateTop = S.stack.length ? S.stack[S.stack.length - 1] : null;
       const gateView = gateTop && gateTop.name === 'devgate';
@@ -703,6 +757,10 @@
 
   function filteredApps() {
     let list = allApps(S.appsTab);
+    if (S.onlyUpdates) {
+      const out = new Set(outdatedApps().map((a) => a.id));
+      list = list.filter((a) => out.has(a.id));
+    }
     if (S.tag) list = list.filter((a) => arr(a.tags).includes(S.tag));
     if (S.query) {
       const q = S.query.toLowerCase();
@@ -720,19 +778,43 @@
     return `<div class="list">${list.map((a) => appRow(a, S.appsTab)).join('')}</div>`;
   }
 
+  function qHistory() {
+    try { return JSON.parse(localStorage.getItem('qHistory') || '[]'); } catch (e) { return []; }
+  }
+
+  function rememberQuery(q) {
+    const v = String(q || '').trim();
+    if (v.length < 2) return;
+    const list = qHistory().filter((x) => x.toLowerCase() !== v.toLowerCase());
+    list.unshift(v);
+    localStorage.setItem('qHistory', JSON.stringify(list.slice(0, 6)));
+  }
+
+  function historyHtml() {
+    const h = qHistory();
+    if (!h.length || S.query) return '';
+    return `<div class="filter-row" style="margin-top:-4px">
+      ${h.map((q) => `<button class="chip" data-action="use-q" data-q="${esc(q)}">${ico('search')} ${esc(q)}</button>`).join('')}
+      <button class="chip" data-action="clear-history">${ico('close')} очистить</button>
+    </div>`;
+  }
+
   function appsPaneHtml() {
     const tags = tagsFor(S.appsTab);
     return `
     <div class="segmented">
       <button class="${S.appsTab === 'android' ? 'on' : ''}" data-action="seg" data-kind="android">
         ${ico('android')} Android</button>
-      <button class="${S.appsTab === 'desktop' ? 'on' : ''}" data-action="seg" data-kind="desktop">
-        ${ico('monitor')} Для ПК</button>
+      ${flags().desktopTab ? `<button class="${S.appsTab === 'desktop' ? 'on' : ''}" data-action="seg" data-kind="desktop">
+        ${ico('monitor')} Для ПК</button>` : ''}
     </div>
     ${tags.length ? `<div class="filter-row">
-      <button class="chip ${!S.tag ? 'on' : ''}" data-action="tag" data-tag="">Все</button>
+      <button class="chip ${!S.tag && !S.onlyUpdates ? 'on' : ''}" data-action="tag" data-tag="">Все</button>
+      ${outdatedApps().length ? `<button class="chip ${S.onlyUpdates ? 'on' : ''}" data-action="only-updates">
+        ${ico('refresh')} обновления · ${outdatedApps().length}</button>` : ''}
       ${tags.map((t) => `<button class="chip ${S.tag === t ? 'on' : ''}" data-action="tag" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}
     </div>` : ''}
+    ${historyHtml()}
     <div id="appList">${appListHtml()}</div>`;
   }
 
@@ -855,6 +937,11 @@
         <span class="r-txt"><b>Дорожная карта</b><span>Планы на ближайшие кварталы</span></span>
         ${ico('chevron', 'chev')}
       </button>
+      <button class="row" data-action="go:installed">
+        <span class="r-ico">${ico('android')}</span>
+        <span class="r-txt"><b>Установлено</b><span>${installedApps().length ? 'Из экосистемы: ' + installedApps().length : 'Приложения из каталога на устройстве'}</span></span>
+        ${ico('chevron', 'chev')}
+      </button>
       <button class="row" data-action="go:updates">
         <span class="r-ico">${ico('download')}</span>
         <span class="r-txt"><b>Обновления</b><span>${S.update ? 'Доступна версия ' + esc(S.update.versionName) : 'Проверить версию хаба'}</span></span>
@@ -954,6 +1041,95 @@
       </div>`).join('')}`;
   }
 
+  function installedApps() {
+    return arr(S.content.android).filter((a) => a.packageName && S.installed[a.packageName]);
+  }
+
+  function pvInstalled() {
+    const list = installedApps();
+    if (!list.length) {
+      return `<div class="page-head"><button class="back-btn" data-action="back">${ico('back')}</button>
+        <h1>Установлено</h1></div>
+        <div class="empty">${ico('android')}<p style="margin-top:10px">Ничего из экосистемы не установлено</p></div>`;
+    }
+    return `
+    <div class="page-head">
+      <button class="back-btn" data-action="back">${ico('back')}</button>
+      <h1>Установлено</h1>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin:-6px 0 14px">
+      Найдено ${list.length} ${list.length === 1 ? 'приложение' : 'приложений'} из каталога на этом устройстве.</p>
+    ${list.map((a) => {
+      const v = S.installed[a.packageName];
+      const stale = a.version && cmpVer(v, a.version) < 0;
+      return `<div class="card" style="margin-top:10px">
+        <div class="app-hero" style="padding:0">
+          ${tile(a.tint, a.glyph, 54)}
+          <div style="flex:1">
+            <h2 style="font-size:16px">${esc(a.name)}</h2>
+            <div class="meta"><span class="chip ${stale ? 'amber' : 'mint'}">${esc(v)}</span>
+              ${stale ? `<span class="chip">в каталоге ${esc(a.version)}</span>` : ''}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+          <button class="btn btn-ghost" style="flex:1 1 110px" data-action="launch-app" data-pkg="${esc(a.packageName)}">Открыть</button>
+          ${stale ? `<button class="btn btn-primary" style="flex:1 1 110px" data-action="install" data-id="${esc(a.id)}">Обновить</button>` : ''}
+          <button class="btn btn-ghost" style="flex:0 0 auto" data-action="uninstall-app" data-pkg="${esc(a.packageName)}">${ico('close')}</button>
+        </div>
+      </div>`;
+    }).join('')}`;
+  }
+
+  /* ------------------------------------------- аналитика на устройстве */
+
+  const STAT_KEYS = ['app_open', 'download_start', 'install_launch', 'gate_shown', 'app_updates_check', 'screen'];
+
+  function statsLocal() {
+    try { return JSON.parse(localStorage.getItem('localStats') || '{}'); } catch (e) { return {}; }
+  }
+
+  function statsBump(name) {
+    if (!flags().localStats) return;
+    const st = statsLocal();
+    st[name] = (st[name] || 0) + 1;
+    st.__since = st.__since || Date.now();
+    localStorage.setItem('localStats', JSON.stringify(st));
+  }
+
+  function pvAnalytics() {
+    const st = statsLocal();
+    const since = st.__since ? new Date(st.__since).toLocaleDateString('ru-RU') : '—';
+    const rows = STAT_KEYS
+      .map((k) => ({ k, v: st[k] || 0 }))
+      .filter((r) => r.v > 0)
+      .sort((a, b) => b.v - a.v);
+    const max = rows.length ? rows[0].v : 1;
+    const label = {
+      app_open: 'Открытий хаба', download_start: 'Начатых загрузок', install_launch: 'Установок запущено',
+      gate_shown: 'Показов блокировки GSP', app_updates_check: 'Проверок обновлений', screen: 'Переходов по экранам'
+    };
+    return `
+    <div class="page-head">
+      <button class="back-btn" data-action="back">${ico('back')}</button>
+      <h1>Аналитика</h1>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin:-6px 0 14px">
+      Считается только на этом устройстве, никуда не отправляется. С ${esc(since)}.</p>
+    <div class="card">
+      ${rows.length ? rows.map((r) => `
+        <div style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px">
+            <span>${esc(label[r.k] || r.k)}</span><b>${r.v}</b>
+          </div>
+          <div style="height:8px;border-radius:6px;background:rgba(30,155,216,.14);overflow:hidden">
+            <div style="height:100%;width:${Math.max(6, Math.round(r.v * 100 / max))}%;
+              background:linear-gradient(90deg,#8ee1ff,#1e93d2);border-radius:6px"></div>
+          </div>
+        </div>`).join('') : '<div class="empty">Пока нет данных</div>'}
+    </div>
+    <button class="btn btn-ghost btn-block" style="margin-top:12px" data-action="reset-stats">Сбросить счётчики</button>`;
+  }
+
   function sheetAppUpdates(list) {
     if (!list.length) {
       toast('Все приложения из каталога обновлены');
@@ -1043,6 +1219,12 @@
       <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
         <button class="btn btn-ghost" style="flex:1 1 150px" data-action="whatsnew">${ico('sparkle')} Что нового</button>
         <button class="btn btn-ghost" style="flex:1 1 150px" data-action="check-app-updates">${ico('refresh')} Приложения</button>
+        <button class="btn btn-ghost" style="flex:1 1 150px" data-action="analytics">${ico('chart')} Аналитика</button>
+      </div>
+      <div class="hint" style="margin-top:10px">
+        Флаги сервера: ПК-раздел ${flags().desktopTab ? 'вкл' : 'выкл'} ·
+        мин. версия ${flags().minHubVersionCode || 'нет'} ·
+        стоп-кран ${flags().killSwitch ? 'включён' : 'выключен'}
       </div>
     </div>
 
@@ -1323,6 +1505,7 @@
         ev.preventDefault(); goTab(action.split(':')[1]); break;
 
       case 'go:about': case 'go:roadmap': case 'go:updates': case 'go:settings':
+      case 'go:installed': case 'go:whatsnew': case 'go:analytics': case 'go:devgate':
         go(action.split(':')[1]); break;
 
       case 'back': back(); break;
@@ -1441,6 +1624,30 @@
       case 'exit': try { N.exitApp(); } catch (e) {} break;
 
       case 'whatsnew': go('whatsnew'); break;
+      case 'analytics': go('analytics'); break;
+      case 'reset-stats': localStorage.removeItem('localStats'); toast('Счётчики сброшены'); render(); break;
+      case 'only-updates': S.onlyUpdates = !S.onlyUpdates; render(); break;
+      case 'use-q': {
+        const q = el.dataset.q || '';
+        S.query = q;
+        const i = document.getElementById('q');
+        if (i) i.value = q;
+        render();
+        break;
+      }
+      case 'clear-history': localStorage.removeItem('qHistory'); toast('История поиска очищена'); render(); break;
+      case 'launch-app': {
+        const pkg = el.dataset.pkg || '';
+        let ok = false;
+        try { ok = N.openPackage(pkg); } catch (e) {}
+        if (!ok) toast('Не удалось открыть приложение');
+        break;
+      }
+      case 'uninstall-app': {
+        const pkg = el.dataset.pkg || '';
+        try { N.uninstallPackage(pkg); } catch (e) { toast('Система не дала удалить'); }
+        break;
+      }
       case 'check-app-updates': {
         refreshInstalledNoRender();
         sheetAppUpdates(outdatedApps());
@@ -1454,6 +1661,19 @@
       case 'del-dl':
         try { N.deleteDownload(el.dataset.name); } catch (e) {}
         setTimeout(() => { try { N.listDownloads(); } catch (e) {} }, 120); break;
+    }
+  });
+
+  document.addEventListener('change', (ev) => {
+    const t = ev.target;
+    if (t && t.id === 'q') { rememberQuery(t.value); refreshAppsPane(false); }
+  });
+
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Enter' && ev.target && ev.target.id === 'q') {
+      rememberQuery(ev.target.value);
+      ev.target.blur();
+      refreshAppsPane(false);
     }
   });
 

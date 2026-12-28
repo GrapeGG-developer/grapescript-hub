@@ -73,7 +73,7 @@
       "id": "hub",
       "name": "GrapeScript Hub",
       "desc": "Единый центр экосистемы: новости компании, каталог Android-приложений и программ для ПК, установка и обновления в один тап.",
-      "version": "1.6.0",
+      "version": "1.7.0",
       "size": "136 КБ",
       "minAndroid": "7.0",
       "glyph": "GS",
@@ -84,7 +84,7 @@
       ],
       "featured": true,
       "badge": "Это приложение",
-      "url": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v1.6.0/GrapeScriptHub-1.6.0.apk",
+      "url": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v1.7.0/GrapeScriptHub-1.7.0.apk",
       "highlights": [
         "Каталог всех продуктов GrapeScript в одном месте",
         "Самообновление без маркетов",
@@ -113,7 +113,7 @@
         "Журнал событий приложения",
         "Расширения UI и контроля версий"
       ],
-      "url": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v1.6.0/GrapeScriptGSP-1.0.0.apk"
+      "url": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v1.7.0/GrapeScriptGSP-1.0.0.apk"
     },
     {
       "id": "gpr-greentune-unblock",
@@ -552,6 +552,17 @@
   },
   "releases": [
     {
+      "version": "1.7.0",
+      "date": "28.12.2026",
+      "items": [
+        "Поиск 2.0: история запросов (6 последних), поиск по описаниям и тегам, фильтр «обновления».",
+        "Экран «Установлено»: приложения экосистемы на устройстве, открыть, обновить, удалить.",
+        "Remote config и feature flags в content.json: ПК-раздел, стоп-кран сервиса, минимальная версия хаба, локальная аналитика. Флаги видны в настройках.",
+        "Аналитика на устройстве: счётчики экранов, загрузок и проверок обновлений — только в локальном хранилище, с кнопкой сброса.",
+        "Нативно: openPackage и uninstallPackage в мосте."
+      ]
+    },
+    {
       "version": "1.6.0",
       "date": "27.12.2026",
       "items": [
@@ -588,5 +599,13 @@
         "Раздача с сайта: релизы GitHub + страница скачивания на GitHub Pages."
       ]
     }
-  ]
+  ],
+  "flags": {
+    "desktopTab": true,
+    "whatsNew": true,
+    "localStats": true,
+    "notice": "",
+    "minHubVersionCode": 0,
+    "killSwitch": false
+  }
 }
