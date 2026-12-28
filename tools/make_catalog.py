@@ -186,7 +186,7 @@ def main():
 
     ver = {4: "1.3.0", 5: "1.4.0"}
     hub_version = "1.8.0"
-    gsp_version = "1.1.0"
+    gsp_version = "1.1.1"
 
     existing = {a["id"]: a for a in content["android"]}
     hub = existing.get("hub") or {}
@@ -214,12 +214,12 @@ def main():
         "highlights": ["Невидим в лаунчере — запуск из хаба", "Проверка подписи и активация",
                        "Агент управления: команды с пульта GSP Admin"],
         "url": (f"https://github.com/{OWNER}/{MIRROR_REPO}/releases/download/"
-                f"{HUB_TAG}/GrapeScriptGSP-{gsp_version}.apk"),
+                f"gsp-v{gsp_version}/GrapeScriptGSP-{gsp_version}.apk"),
     })
 
     # GSP Admin — отдельное приложение-пульт (только для владельца экосистемы)
     admin = {
-        "id": "gsp-admin", "name": "GSP Admin", "version": "1.0.0",
+        "id": "gsp-admin", "name": "GSP Admin", "version": "1.0.1",
         "size": human_size(42), "minAndroid": "8.0", "glyph": "AD", "tint": "#A78BFA",
         "tags": ["Пульт", "Только для владельца"], "featured": True, "badge": "Пульт экосистемы",
         "packageName": "com.grapescript.admin",
@@ -230,7 +230,7 @@ def main():
                        "Редактор контента и публикация одним нажатием",
                        "Флаги сервера: стоп-кран, минимальные версии, объявления"],
         "url": (f"https://github.com/{OWNER}/{MIRROR_REPO}/releases/download/"
-                f"admin-v1.0.0/GrapeScriptAdmin-1.0.0.apk"),
+                f"admin-v1.0.1/GrapeScriptAdmin-1.0.1.apk"),
     }
 
     catalog = [e for e in (hub, gsp, admin) if e]

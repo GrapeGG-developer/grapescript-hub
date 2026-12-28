@@ -98,7 +98,7 @@ public class ControlService extends Service {
 
     private String base() {
         String b = prefs().getString("control_url", "");
-        if (b == null || b.isEmpty()) b = "https://grapescript-hub.vercel.app";
+        if (b == null || b.isEmpty()) b = "https://grapescript-control.vercel.app";
         return b.replaceAll("/+$", "");
     }
 

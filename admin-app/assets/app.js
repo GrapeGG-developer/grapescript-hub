@@ -32,7 +32,7 @@
   };
 
   // В браузере — тот же origin; в APK адрес подставляет оболочка (window.__API_BASE__).
-  const apiBase = () => (store.get('apiBase') || window.__API_BASE__ || '').replace(/\/+$/, '');
+  const apiBase = () => (store.get('apiBase') || window.__API_BASE__ || 'https://grapescript-control.vercel.app').replace(/\/+$/, '');
   const adminKey = () => store.get('adminKey') || '';
   const contentUrl = () => store.get('contentUrl') ||
     'https://raw.githubusercontent.com/GrapeGG-developer/grapescript-hub/main/hub/content.json';

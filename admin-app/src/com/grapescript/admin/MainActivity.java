@@ -28,7 +28,7 @@ import android.widget.Toast;
  */
 public class MainActivity extends Activity {
 
-    private static final String DEFAULT_API = "https://grapescript-hub.vercel.app";
+    private static final String DEFAULT_API = "https://grapescript-control.vercel.app";
     private static final String GSP_PKG = "com.grapescript.gsp";
 
     private WebView web;

@@ -95,7 +95,7 @@
     {
       "id": "gsp-plugin",
       "name": "GSP — плагин GrapeScript",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "size": "97 КБ",
       "minAndroid": "7.0",
       "glyph": "GP",
@@ -113,12 +113,12 @@
         "Проверка подписи и активация",
         "Агент управления: команды с пульта GSP Admin"
       ],
-      "url": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v1.8.0/GrapeScriptGSP-1.1.0.apk"
+      "url": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/gsp-v1.1.1/GrapeScriptGSP-1.1.1.apk"
     },
     {
       "id": "gsp-admin",
       "name": "GSP Admin",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "size": "42 КБ",
       "minAndroid": "8.0",
       "glyph": "AD",
@@ -137,7 +137,7 @@
         "Редактор контента и публикация одним нажатием",
         "Флаги сервера: стоп-кран, минимальные версии, объявления"
       ],
-      "url": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/admin-v1.0.0/GrapeScriptAdmin-1.0.0.apk"
+      "url": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/admin-v1.0.1/GrapeScriptAdmin-1.0.1.apk"
     },
     {
       "id": "gpr-greentune-unblock",
