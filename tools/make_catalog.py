@@ -261,6 +261,11 @@ def main():
 
     content["releases"] = releases_from_changelog()
     content["android"] = catalog
+    # бейдж версии в hero — всегда актуальный
+    co = content.setdefault("company", {})
+    for k, v in list(co.items()):
+        if isinstance(v, str) and v.upper().startswith("HUB "):
+            co[k] = f"HUB {hub_version}"
     # живые цифры: считаем по факту каталога, а не «14» из старого текста
     total_apps = len(catalog) + len(content.get("desktop", []))
     stats = (content.get("company") or {}).get("stats") or []
