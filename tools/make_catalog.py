@@ -185,7 +185,7 @@ def main():
     content = json.load(open(content_path))
 
     ver = {4: "1.3.0", 5: "1.4.0"}
-    hub_version = "1.7.0"
+    hub_version = "1.8.0"
     gsp_version = "1.1.0"
 
     existing = {a["id"]: a for a in content["android"]}
@@ -194,7 +194,7 @@ def main():
 
     hub.update({
         "id": "hub", "name": "GrapeScript Hub", "version": hub_version,
-        "size": human_size(136), "minAndroid": "7.0", "glyph": "GS", "tint": "#8B5CF6",
+        "size": human_size(150), "minAndroid": "7.0", "glyph": "GS", "tint": "#8B5CF6",
         "tags": ["Хаб", "Обновления"], "featured": True, "badge": "Это приложение",
         "packageName": "com.grapescript.hub",
         "desc": "Единый центр экосистемы: новости компании, каталог Android-приложений и программ "
