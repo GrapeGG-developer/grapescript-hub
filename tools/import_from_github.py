@@ -34,6 +34,17 @@ TOKEN = _token()
 EXCLUDE = {"grapescript-hub"}      # наш же репозиторий раздачи
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
                    "server", "github_apps.json")
+OUT_WEB = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                       "server", "github_web.json")
+
+# Репозитории без APK: веб-проекты, ПК-утилиты, библиотеки.
+# Попадают в каталог как «проекты» со ссылкой на сайт/репозиторий.
+SKIP_WEB = {"MainWorkpace", "Versions", "Api", "Logo", ".github"}
+LANG_PLATFORM = {
+    "HTML": "web", "JavaScript": "web", "TypeScript": "web",
+    "C#": "desktop", "Rust": "desktop", "Python": "desktop", "Java": "android",
+    "Kotlin": "android",
+}
 
 
 def api(path):
@@ -96,6 +107,37 @@ def badge(c):
     return c
 
 
+def collect_web(repos_with_apk):
+    """Проекты без APK: платформа по языку, ссылка на GitHub Pages или репозиторий."""
+    out = []
+    for r in repos_with_apk:
+        name = r["name"]
+        if name in EXCLUDE or name in SKIP_WEB:
+            continue
+        try:
+            pages = api(f"/repos/{OWNER}/{name}/pages")
+            site = pages.get("html_url") or ""
+        except urllib.error.HTTPError:
+            site = ""
+        lang = (r.get("language") or "").strip()
+        platform = LANG_PLATFORM.get(lang, "desktop")
+        out.append({
+            "id": re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-"),
+            "repo": name,
+            "name": name,
+            "desc": (r.get("description") or "").strip(),
+            "platform": platform,
+            "language": lang,
+            "stars": r.get("stargazers_count", 0),
+            "pushed": (r.get("pushed_at") or "")[:10],
+            "site": site,
+            "url": site or f"https://github.com/{OWNER}/{name}",
+            "kind": "web" if platform == "web" else "project",
+        })
+    out.sort(key=lambda x: x["pushed"], reverse=True)
+    return out
+
+
 def main():
     print("→ опрашиваю релизы…")
     cands = collect()
@@ -122,6 +164,14 @@ def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump({"owner": OWNER, "generatedAt": None, "apps": apps},
               open(OUT, "w"), ensure_ascii=False, indent=2)
+
+    # всё, что не попало в APK-каталог — как проекты
+    repos = [r for r in api("/user/repos?per_page=100&affiliation=owner") if not r["archived"]]
+    with_apk_names = {a["repo"] for a in apps}
+    web = collect_web([r for r in repos if r["name"] not in with_apk_names])
+    json.dump({"owner": OWNER, "generatedAt": None, "projects": web},
+              open(OUT_WEB, "w"), ensure_ascii=False, indent=2)
+    print(f"  проектов без APK: {len(web)} → {OUT_WEB}")
     print(f"→ {OUT}")
 
     print(f"\n{'пакет':<34}{'версия':<16}{'vC':>5}{'МБ':>7}  репозиторий")

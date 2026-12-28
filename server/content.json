@@ -95,8 +95,8 @@
     {
       "id": "gsp-plugin",
       "name": "GSP — плагин GrapeScript",
-      "version": "1.0.0",
-      "size": "95 КБ",
+      "version": "1.1.0",
+      "size": "97 КБ",
       "minAndroid": "7.0",
       "glyph": "GP",
       "tint": "#38E8A6",
@@ -109,11 +109,11 @@
       "packageName": "com.grapescript.gsp",
       "desc": "Служба экосистемы: улучшения, минимальная аналитика и контроль версий. Без активного GSP хаб заблокирован.",
       "highlights": [
+        "Невидим в лаунчере — запуск из хаба",
         "Проверка подписи и активация",
-        "Журнал событий приложения",
-        "Расширения UI и контроля версий"
+        "Агент управления: команды с пульта GSP Admin"
       ],
-      "url": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v1.7.0/GrapeScriptGSP-1.0.0.apk"
+      "url": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v1.7.0/GrapeScriptGSP-1.1.0.apk"
     },
     {
       "id": "gpr-greentune-unblock",
@@ -471,6 +471,581 @@
         "Декларативные окружения",
         "Открытый код под MIT"
       ]
+    },
+    {
+      "id": "freellm",
+      "name": "FreeLLM",
+      "version": "C#",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "F",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "ПК"
+      ],
+      "desc": "FreeLLM Dashboard - lightweight local LLM dashboard for Windows",
+      "highlights": [
+        "Язык: C#",
+        "Обновлён: 2026-12-22"
+      ],
+      "url": "https://github.com/GrapeGG-developer/FreeLLM",
+      "webUrl": "https://github.com/GrapeGG-developer/FreeLLM",
+      "kind": "project",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "main",
+      "name": "Main",
+      "version": "C#",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "M",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "ПК"
+      ],
+      "desc": "Проект GrapeScript без APK-сборки.",
+      "highlights": [
+        "Язык: C#",
+        "Обновлён: 2026-12-18"
+      ],
+      "url": "https://github.com/GrapeGG-developer/Main",
+      "webUrl": "https://github.com/GrapeGG-developer/Main",
+      "kind": "project",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "liquid-blast",
+      "name": "liquid-blast",
+      "version": "Kotlin",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "L",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "ПК"
+      ],
+      "desc": "Liquid Blast - Puzzle game with liquid physics and Color Liquid Glass rendering",
+      "highlights": [
+        "Язык: Kotlin",
+        "Обновлён: 2026-12-17"
+      ],
+      "url": "https://github.com/GrapeGG-developer/liquid-blast",
+      "webUrl": "https://github.com/GrapeGG-developer/liquid-blast",
+      "kind": "project",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "room",
+      "name": "room",
+      "version": "HTML",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "R",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "Веб"
+      ],
+      "desc": "Моя комната — 3D",
+      "highlights": [
+        "Язык: HTML",
+        "Обновлён: 2026-12-15"
+      ],
+      "url": "https://grapegg-developer.github.io/room/",
+      "webUrl": "https://grapegg-developer.github.io/room/",
+      "kind": "web",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "roominweb",
+      "name": "roominweb",
+      "version": "HTML",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "R",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "Веб"
+      ],
+      "desc": "3D room visualization",
+      "highlights": [
+        "Язык: HTML",
+        "Обновлён: 2026-12-15"
+      ],
+      "url": "https://grapegg-developer.github.io/roominweb/",
+      "webUrl": "https://grapegg-developer.github.io/roominweb/",
+      "kind": "web",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "3droom",
+      "name": "3droom",
+      "version": "HTML",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "3",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "Веб"
+      ],
+      "desc": "Проект GrapeScript без APK-сборки.",
+      "highlights": [
+        "Язык: HTML",
+        "Обновлён: 2026-12-14"
+      ],
+      "url": "https://grapegg-developer.github.io/3droom/",
+      "webUrl": "https://grapegg-developer.github.io/3droom/",
+      "kind": "web",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "opencode",
+      "name": "Opencode",
+      "version": "—",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "O",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "ПК"
+      ],
+      "desc": "Проект GrapeScript без APK-сборки.",
+      "highlights": [
+        "Язык: —",
+        "Обновлён: 2026-12-06"
+      ],
+      "url": "https://github.com/GrapeGG-developer/Opencode",
+      "webUrl": "https://github.com/GrapeGG-developer/Opencode",
+      "kind": "project",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "grapecode",
+      "name": "GRAPECODE",
+      "version": "JavaScript",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "G",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "Веб"
+      ],
+      "desc": "GRAPECODE - unified modular OpenCode mod (plugin, theme, skills, Desktop patch)",
+      "highlights": [
+        "Язык: JavaScript",
+        "Обновлён: 2026-11-28"
+      ],
+      "url": "https://github.com/GrapeGG-developer/GRAPECODE",
+      "webUrl": "https://github.com/GrapeGG-developer/GRAPECODE",
+      "kind": "web",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "aura",
+      "name": "aura",
+      "version": "Rust",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "A",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "ПК"
+      ],
+      "desc": "АУРА — мессенджер в стиле Air: стекло, свет и движение (Rust + WebGL)",
+      "highlights": [
+        "Язык: Rust",
+        "Обновлён: 2026-11-23"
+      ],
+      "url": "https://github.com/GrapeGG-developer/aura",
+      "webUrl": "https://github.com/GrapeGG-developer/aura",
+      "kind": "project",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "gplaylandg",
+      "name": "gplaylandg",
+      "version": "Python",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "G",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "ПК"
+      ],
+      "desc": "gPLAYLANDg — hobby server, not a release",
+      "highlights": [
+        "Язык: Python",
+        "Обновлён: 2026-11-15"
+      ],
+      "url": "https://github.com/GrapeGG-developer/gplaylandg",
+      "webUrl": "https://github.com/GrapeGG-developer/gplaylandg",
+      "kind": "project",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "keystomyaccount",
+      "name": "KeysToMyAccount",
+      "version": "—",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "K",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "ПК"
+      ],
+      "desc": "Проект GrapeScript без APK-сборки.",
+      "highlights": [
+        "Язык: —",
+        "Обновлён: 2026-11-08"
+      ],
+      "url": "https://github.com/GrapeGG-developer/KeysToMyAccount",
+      "webUrl": "https://github.com/GrapeGG-developer/KeysToMyAccount",
+      "kind": "project",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "loltube-v8",
+      "name": "loltube-v8",
+      "version": "JavaScript",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "L",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "Веб"
+      ],
+      "desc": "Проект GrapeScript без APK-сборки.",
+      "highlights": [
+        "Язык: JavaScript",
+        "Обновлён: 2026-11-03"
+      ],
+      "url": "https://github.com/GrapeGG-developer/loltube-v8",
+      "webUrl": "https://github.com/GrapeGG-developer/loltube-v8",
+      "kind": "web",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "grapescript",
+      "name": "GRAPESCRIPT",
+      "version": "HTML",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "G",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "Веб"
+      ],
+      "desc": "Проект GrapeScript без APK-сборки.",
+      "highlights": [
+        "Язык: HTML",
+        "Обновлён: 2026-10-17"
+      ],
+      "url": "https://grapegg-developer.github.io/GRAPESCRIPT/",
+      "webUrl": "https://grapegg-developer.github.io/GRAPESCRIPT/",
+      "kind": "web",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "gshift",
+      "name": "gshift",
+      "version": "HTML",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "G",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "Веб"
+      ],
+      "desc": "Проект GrapeScript без APK-сборки.",
+      "highlights": [
+        "Язык: HTML",
+        "Обновлён: 2026-10-17"
+      ],
+      "url": "https://grapegg-developer.github.io/gshift/",
+      "webUrl": "https://grapegg-developer.github.io/gshift/",
+      "kind": "web",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "gsynk",
+      "name": "GSYNK",
+      "version": "HTML",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "G",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "Веб"
+      ],
+      "desc": "Universal App",
+      "highlights": [
+        "Язык: HTML",
+        "Обновлён: 2026-10-17"
+      ],
+      "url": "https://grapegg-developer.github.io/GSYNK/",
+      "webUrl": "https://grapegg-developer.github.io/GSYNK/",
+      "kind": "web",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "windows8-2026",
+      "name": "windows8-2026",
+      "version": "HTML",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "W",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "Веб"
+      ],
+      "desc": "Проект GrapeScript без APK-сборки.",
+      "highlights": [
+        "Язык: HTML",
+        "Обновлён: 2026-10-17"
+      ],
+      "url": "https://grapegg-developer.github.io/windows8-2026/",
+      "webUrl": "https://grapegg-developer.github.io/windows8-2026/",
+      "kind": "web",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "buisnesspigbackend",
+      "name": "BuisnessPigBackend",
+      "version": "Python",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "B",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "ПК"
+      ],
+      "desc": "Проект GrapeScript без APK-сборки.",
+      "highlights": [
+        "Язык: Python",
+        "Обновлён: 2026-09-12"
+      ],
+      "url": "https://github.com/GrapeGG-developer/BuisnessPigBackend",
+      "webUrl": "https://github.com/GrapeGG-developer/BuisnessPigBackend",
+      "kind": "project",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "robobattle-web",
+      "name": "RoboBattle-Web",
+      "version": "HTML",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "R",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "Веб"
+      ],
+      "desc": "The Website about Game.",
+      "highlights": [
+        "Язык: HTML",
+        "Обновлён: 2026-09-11"
+      ],
+      "url": "https://grapegg-developer.github.io/RoboBattle-Web/",
+      "webUrl": "https://grapegg-developer.github.io/RoboBattle-Web/",
+      "kind": "web",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "renderex",
+      "name": "renderex",
+      "version": "Rust",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "R",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "ПК"
+      ],
+      "desc": "Renderex — декларативный мини-язык для рендеринга нативных окон: фигуры, цвета и изображения из интернета",
+      "highlights": [
+        "Язык: Rust",
+        "Обновлён: 2026-08-30"
+      ],
+      "url": "https://github.com/GrapeGG-developer/renderex",
+      "webUrl": "https://github.com/GrapeGG-developer/renderex",
+      "kind": "project",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "fantomas",
+      "name": "Fantomas",
+      "version": "—",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "F",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "ПК"
+      ],
+      "desc": "FantomasWeb",
+      "highlights": [
+        "Язык: —",
+        "Обновлён: 2026-08-26"
+      ],
+      "url": "https://github.com/GrapeGG-developer/Fantomas",
+      "webUrl": "https://github.com/GrapeGG-developer/Fantomas",
+      "kind": "project",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "grapesupdater",
+      "name": "GrapesUpdater",
+      "version": "—",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "G",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "ПК"
+      ],
+      "desc": "Updates & misc",
+      "highlights": [
+        "Язык: —",
+        "Обновлён: 2026-08-03"
+      ],
+      "url": "https://github.com/GrapeGG-developer/GrapesUpdater",
+      "webUrl": "https://github.com/GrapeGG-developer/GrapesUpdater",
+      "kind": "project",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "kolobok",
+      "name": "Kolobok",
+      "version": "—",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "K",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "ПК"
+      ],
+      "desc": "Проект GrapeScript без APK-сборки.",
+      "highlights": [
+        "Язык: —",
+        "Обновлён: 2026-07-26"
+      ],
+      "url": "https://github.com/GrapeGG-developer/Kolobok",
+      "webUrl": "https://github.com/GrapeGG-developer/Kolobok",
+      "kind": "project",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "grapelaucnher",
+      "name": "GrapeLaucnher",
+      "version": "—",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "G",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "ПК"
+      ],
+      "desc": "GrapeLaucnher Modpacks",
+      "highlights": [
+        "Язык: —",
+        "Обновлён: 2026-07-15"
+      ],
+      "url": "https://github.com/GrapeGG-developer/GrapeLaucnher",
+      "webUrl": "https://github.com/GrapeGG-developer/GrapeLaucnher",
+      "kind": "project",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "chatoverhaul",
+      "name": "ChatOverhaul",
+      "version": "—",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "C",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "ПК"
+      ],
+      "desc": "Revamps Minecraft chat with a clean centered design. Features player head avatars, customizable nickname colors, gradient and rainbow modes. Full TLauncher and ely.by skin support included. Inspired by the chat of the new seasons of lololoshka :D",
+      "highlights": [
+        "Язык: —",
+        "Обновлён: 2026-01-08"
+      ],
+      "url": "https://github.com/GrapeGG-developer/ChatOverhaul",
+      "webUrl": "https://github.com/GrapeGG-developer/ChatOverhaul",
+      "kind": "project",
+      "packageName": "",
+      "external": true
+    },
+    {
+      "id": "pangolin-desktop",
+      "name": "pangolin_desktop",
+      "version": "—",
+      "size": "—",
+      "minAndroid": "—",
+      "glyph": "P",
+      "tint": "#7C6BF0",
+      "tags": [
+        "Проект",
+        "ПК"
+      ],
+      "desc": "Pangolin Desktop UI shell, designed for dahliaOS, written in Flutter.",
+      "highlights": [
+        "Язык: —",
+        "Обновлён: 2025-10-04"
+      ],
+      "url": "https://github.com/GrapeGG-developer/pangolin_desktop",
+      "webUrl": "https://github.com/GrapeGG-developer/pangolin_desktop",
+      "kind": "project",
+      "packageName": "",
+      "external": true
     }
   ],
   "news": [

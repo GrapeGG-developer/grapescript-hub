@@ -44,6 +44,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        ControlService.start(getApplicationContext());
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(BG);
 

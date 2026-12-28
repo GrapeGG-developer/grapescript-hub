@@ -186,7 +186,7 @@ def main():
 
     ver = {4: "1.3.0", 5: "1.4.0"}
     hub_version = "1.7.0"
-    gsp_version = "1.0.0"
+    gsp_version = "1.1.0"
 
     existing = {a["id"]: a for a in content["android"]}
     hub = existing.get("hub") or {}
@@ -206,13 +206,13 @@ def main():
     })
     gsp.update({
         "id": "gsp-plugin", "name": "GSP — плагин GrapeScript", "version": gsp_version,
-        "size": human_size(95), "minAndroid": "7.0", "glyph": "GP", "tint": "#38E8A6",
+        "size": human_size(97), "minAndroid": "7.0", "glyph": "GP", "tint": "#38E8A6",
         "tags": ["Плагин", "Обязательно"], "featured": True, "badge": "Обязательный плагин",
         "packageName": "com.grapescript.gsp",
         "desc": "Служба экосистемы: улучшения, минимальная аналитика и контроль версий. "
                 "Без активного GSP хаб заблокирован.",
-        "highlights": ["Проверка подписи и активация", "Журнал событий приложения",
-                       "Расширения UI и контроля версий"],
+        "highlights": ["Невидим в лаунчере — запуск из хаба", "Проверка подписи и активация",
+                       "Агент управления: команды с пульта GSP Admin"],
         "url": (f"https://github.com/{OWNER}/{MIRROR_REPO}/releases/download/"
                 f"{HUB_TAG}/GrapeScriptGSP-{gsp_version}.apk"),
     })
@@ -221,6 +221,27 @@ def main():
     entries = [make_entry(a, hub_version, gsp_version) for a in apps]
     entries.sort(key=lambda e: (0 if e.get("featured") else 1, e["name"].lower()))
     catalog += entries
+
+    web_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                            "server", "github_web.json")
+    if os.path.exists(web_path):
+        projects = json.load(open(web_path)).get("projects", [])
+        desktop_ids = {e.get("id") for e in content.get("desktop", [])}
+        for pr in projects:
+            if pr["id"] in desktop_ids:
+                continue
+            content.setdefault("desktop", []).append({
+                "id": pr["id"], "name": pr["name"], "version": pr.get("language") or "—",
+                "size": "—", "minAndroid": "—",
+                "glyph": "".join(w[0] for w in pr["name"].split()[:2]).upper()[:2] or "GS",
+                "tint": "#7C6BF0", "tags": ["Проект", "Веб" if pr["kind"] == "web" else "ПК"],
+                "desc": pr["desc"] or "Проект GrapeScript без APK-сборки.",
+                "highlights": [f"Язык: {pr.get('language') or '—'}",
+                               f"Обновлён: {pr.get('pushed') or '—'}"],
+                "url": pr["url"], "webUrl": pr["url"], "kind": pr["kind"],
+                "packageName": "", "external": True,
+            })
+        print(f"   проектов из репозиториев: {len(projects)}")
 
     content["releases"] = releases_from_changelog()
     content["android"] = catalog
