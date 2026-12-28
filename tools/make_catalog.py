@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OWNER = "GrapeGG-developer"
 MIRROR_REPO = "grapescript-hub"          # публичное зеркало для приватных APK
 MIRROR_TAG = "v1.3.0"          # приватные зеркала остаются здесь
-HUB_TAG = "v1.7.0"              # актуальный релиз хаба
+HUB_TAG = "v1.8.0"              # актуальный релиз хаба
 
 SDK_TO_ANDROID = {21: "5.0", 22: "5.1", 23: "6.0", 24: "7.0", 25: "7.1",
                   26: "8.0", 27: "8.1", 28: "9", 29: "10", 30: "11",

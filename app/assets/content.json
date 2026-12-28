@@ -84,7 +84,7 @@
       ],
       "featured": true,
       "badge": "Это приложение",
-      "url": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v1.7.0/GrapeScriptHub-1.7.0.apk",
+      "url": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v1.8.0/GrapeScriptHub-1.7.0.apk",
       "highlights": [
         "Каталог всех продуктов GrapeScript в одном месте",
         "Самообновление без маркетов",
@@ -113,7 +113,7 @@
         "Проверка подписи и активация",
         "Агент управления: команды с пульта GSP Admin"
       ],
-      "url": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v1.7.0/GrapeScriptGSP-1.1.0.apk"
+      "url": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v1.8.0/GrapeScriptGSP-1.1.0.apk"
     },
     {
       "id": "gsp-admin",
