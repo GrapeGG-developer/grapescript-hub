@@ -313,11 +313,11 @@
   /* ------------------------------------------------------- theme */
 
   function applyTheme(mode) {
-    S.theme = (mode === 'light' || mode === 'dark') ? mode : 'aero';
+    S.theme = ['light', 'dark', 'aero', 'metro'].includes(mode) ? mode : 'metro';
     document.body.setAttribute('data-theme', S.theme);
     localStorage.setItem('theme', S.theme);
     const btn = document.getElementById('themeBtn');
-    if (btn) btn.innerHTML = ico(S.theme === 'dark' ? 'sun' : 'moon');
+    if (btn) btn.innerHTML = ico(S.theme === 'metro' || S.theme === 'dark' ? 'sun' : 'moon');
     try { N.setTheme(S.theme); } catch (e) {}
   }
 
@@ -1509,7 +1509,7 @@
         go(action.split(':')[1]); break;
 
       case 'back': back(); break;
-      case 'theme': applyTheme(S.theme === 'aero' ? 'dark' : (S.theme === 'dark' ? 'light' : 'aero')); break;
+      case 'theme': applyTheme(S.theme === 'metro' ? 'aero' : (S.theme === 'aero' ? 'light' : 'metro')); break;
       case 'set-theme': applyTheme(el.dataset.mode); render(); break;
 
       case 'refresh':
@@ -1705,12 +1705,12 @@
     try { S.env = JSON.parse(N.env()); } catch (e) { S.env = {}; }
     // один раз мигрируем на новую тему: у старых установок в prefs/localStorage
     // лежит 'dark', и это не выбор пользователя, а значение по умолчанию.
-    if (localStorage.getItem('uiThemeRev') !== '2') {
-      localStorage.setItem('theme', 'aero');
-      localStorage.setItem('uiThemeRev', '2');
-      try { N.setTheme('aero'); } catch (e) {}
+    if (localStorage.getItem('uiThemeRev') !== '3') {
+      localStorage.setItem('theme', 'metro');
+      localStorage.setItem('uiThemeRev', '3');
+      try { N.setTheme('metro'); } catch (e) {}
     }
-    applyTheme(localStorage.getItem('theme') || 'aero');
+    applyTheme(localStorage.getItem('theme') || 'metro');
     loadFavs();
     initContent();
     try { S.hot = JSON.parse(N.hotStatus() || '{}'); } catch (e) { S.hot = {}; }

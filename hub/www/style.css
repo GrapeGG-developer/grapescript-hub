@@ -138,8 +138,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   padding: 5px 10px; border-radius: 999px; }
 .hero h1 { margin-top: 14px; font-size: 29px; font-weight: 800; letter-spacing: -1px; }
 .hero h1 em { font-style: normal;
-  background: linear-gradient(96deg, #C9A6FF, #38E8A6 72%);
-  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  color: #c9b6ff; }
 .hero-sub { margin-top: 10px; color: var(--muted); font-size: 13.5px; max-width: 34em; }
 .hero-actions { display: flex; gap: 8px; margin-top: 18px; flex-wrap: nowrap; }
 .hero-actions .btn { flex: 1 1 0; min-width: 0; padding: 11px 10px; font-size: 13px; white-space: nowrap; }
@@ -680,3 +679,169 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1
 [data-theme="aero"] .kv div span { color: #4E7C9B; }
 [data-theme="aero"] .kv div b { color: #0A3A5A; }
 [data-theme="aero"] .chip.on { border-color: #fff; }
+
+/* ============================================================
+   METRO DARK — тёмное 3D-метро, фиолетовый акцент (#a78bfa)
+   Основная тема с 2.0: плитки, глубина, акрил, крупные цифры.
+   ============================================================ */
+
+[data-theme="metro"] {
+  --bg: #08060f;
+  --bg-soft: rgba(20, 16, 38, .92);
+  --card: linear-gradient(155deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .028));
+  --card-hi: rgba(255, 255, 255, .14);
+  --line: rgba(255, 255, 255, .09);
+  --text: #f2eefc;
+  --muted: #a99fc4;
+  --dim: #7d7498;
+  --grape: #a78bfa;
+  --grape-2: #6d4bd8;
+  --mint: #4be08a;
+  --amber: #ffc25a;
+  --pink: #ff8bb4;
+  --sky: #4bd8ff;
+  --radius: 18px;
+  --shadow: 0 20px 44px rgba(0, 0, 0, .55), 0 1px 0 rgba(255, 255, 255, .06) inset;
+  --meter: 0;
+}
+
+[data-theme="metro"] body {
+  background:
+    radial-gradient(120% 62% at 8% -8%, rgba(167, 139, 250, .26), transparent 62%),
+    radial-gradient(90% 50% at 102% 4%, rgba(75, 216, 255, .10), transparent 60%),
+    linear-gradient(180deg, #0c0a16 0%, #08060f 62%, #04030a 100%);
+  background-attachment: fixed;
+  color: var(--text);
+}
+
+/* шапка и таб-бар — акрил */
+[data-theme="metro"] .topbar,
+[data-theme="metro"] header {
+  background: rgba(12, 10, 22, .78);
+  backdrop-filter: blur(22px) saturate(1.6);
+  border-bottom: 1px solid var(--line);
+}
+
+[data-theme="metro"] .tabbar {
+  background: rgba(14, 11, 26, .88);
+  backdrop-filter: blur(22px) saturate(1.6);
+  border: 1px solid rgba(255, 255, 255, .10);
+  border-radius: 22px;
+  box-shadow: 0 22px 44px rgba(0, 0, 0, .65), 0 1px 0 rgba(255, 255, 255, .07) inset;
+}
+[data-theme="metro"] .tab.is-active { color: var(--grape); }
+
+/* карточки → плитки с глубиной */
+[data-theme="metro"] .card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: transform .4s cubic-bezier(.2, .9, .2, 1), box-shadow .4s;
+}
+[data-theme="metro"] .card:active { transform: scale(.995); }
+
+[data-theme="metro"] .row {
+  border-color: rgba(255, 255, 255, .06);
+}
+[data-theme="metro"] .r-ico {
+  background: linear-gradient(150deg, rgba(167, 139, 250, .9), rgba(109, 75, 216, .85));
+  color: #170a33;
+  box-shadow: 0 8px 18px rgba(109, 75, 216, .38), 0 1px 0 rgba(255, 255, 255, .45) inset;
+}
+
+/* кнопки */
+[data-theme="metro"] .btn {
+  border-radius: 13px;
+  font-weight: 700;
+  border: 1px solid rgba(255, 255, 255, .08);
+  background: rgba(255, 255, 255, .06);
+  color: var(--text);
+  box-shadow: none;
+}
+[data-theme="metro"] .btn-primary {
+  background: linear-gradient(160deg, #a78bfa, #6d4bd8);
+  color: #170a33;
+  border: 0;
+  box-shadow: 0 14px 26px rgba(109, 75, 216, .38), 0 1px 0 rgba(255, 255, 255, .45) inset;
+}
+[data-theme="metro"] .btn-mint {
+  background: linear-gradient(160deg, #6cf0a6, #12a45f);
+  color: #04210f;
+  border: 0;
+  box-shadow: 0 14px 26px rgba(18, 164, 95, .32), 0 1px 0 rgba(255, 255, 255, .4) inset;
+}
+[data-theme="metro"] .btn-ghost {
+  background: rgba(255, 255, 255, .05);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+
+/* чипы и segmented */
+[data-theme="metro"] .chip {
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+[data-theme="metro"] .chip.on,
+[data-theme="metro"] .chip.mint {
+  background: rgba(167, 139, 250, .16);
+  border-color: rgba(167, 139, 250, .42);
+  color: #d7c9ff;
+}
+[data-theme="metro"] .segmented {
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+[data-theme="metro"] .segmented .on {
+  background: linear-gradient(160deg, #a78bfa, #6d4bd8);
+  color: #170a33;
+  box-shadow: 0 10px 20px rgba(109, 75, 216, .35);
+}
+
+/* списки приложений */
+[data-theme="metro"] .app-row {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .42);
+  transition: transform .35s cubic-bezier(.2, .9, .2, 1), border-color .35s;
+}
+[data-theme="metro"] .app-row:hover,
+[data-theme="metro"] .app-row:active {
+  transform: translateY(-3px) rotateX(2deg);
+  border-color: rgba(167, 139, 250, .45);
+}
+
+/* типографика метро: крупнее заголовки, тоньше подписи */
+[data-theme="metro"] h1 { letter-spacing: -.6px; }
+[data-theme="metro"] .sec-head h1 { font-weight: 780; }
+[data-theme="metro"] .hint { color: var(--dim); }
+
+/* поля ввода */
+[data-theme="metro"] input,
+[data-theme="metro"] textarea,
+[data-theme="metro"] .field input {
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  color: var(--text);
+}
+[data-theme="metro"] input:focus,
+[data-theme="metro"] textarea:focus {
+  border-color: rgba(167, 139, 250, .55);
+  background: rgba(167, 139, 250, .08);
+}
+
+/* шиты и гейт */
+[data-theme="metro"] .sheet {
+  background: linear-gradient(180deg, #171129, #0d0a18);
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  box-shadow: 0 -20px 60px rgba(0, 0, 0, .7);
+}
+[data-theme="metro"] .gate-card,
+[data-theme="metro"] .empty {
+  color: var(--muted);
+}
