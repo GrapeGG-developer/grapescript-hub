@@ -53,7 +53,8 @@ export default async function handler(req, res) {
   // минимальная валидация: только разрешённые имена событий и никаких персональных данных
   const allowed = new Set([
     'app_open', 'screen', 'gate_shown', 'download_start',
-    'install_launch', 'gsp_activated', 'gsp_deactivated', 'hot_reload'
+    'install_launch', 'gsp_activated', 'gsp_deactivated', 'hot_reload',
+    'app_updates_check', 'whats_new'
   ]);
   const clean = events
     .filter((e) => e && typeof e === 'object' && allowed.has(String(e.event)))

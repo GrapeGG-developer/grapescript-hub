@@ -125,6 +125,13 @@
     return url || (S.content.gsp || {}).apkUrl || '';
   }
 
+  function refreshInstalledNoRender() {
+    const pkgs = arr(S.content.android).map((a) => a.packageName).filter(Boolean);
+    if (!pkgs.length) return;
+    try { S.installed = JSON.parse(N.installedVersions(JSON.stringify(pkgs)) || '{}'); }
+    catch (e) { S.installed = {}; }
+  }
+
   function refreshInstalled() {
     const pkgs = arr(S.content.android).map((a) => a.packageName).filter(Boolean);
     if (!pkgs.length) return;
@@ -295,7 +302,9 @@
       android: arr(c.android),
       desktop: arr(c.desktop),
       news: arr(c.news),
-      roadmap: arr(c.roadmap)
+      roadmap: arr(c.roadmap),
+      releases: arr(c.releases),
+      gsp: c.gsp || {}
     };
   }
 
@@ -436,6 +445,7 @@
     about: () => pvAbout(),
     roadmap: () => pvRoadmap(),
     updates: () => pvUpdates(),
+    whatsnew: () => pvWhatsNew(),
     settings: () => pvSettings(),
     devgate: () => pvDevGate()
   };
@@ -730,6 +740,8 @@
     return `
     <div class="sec-head" style="margin-top:4px"><h1 style="font-size:22px;font-weight:780">Программы</h1>
       <span class="chip mint">${allApps('android').length} Android · ${allApps('desktop').length} ПК</span></div>
+    ${outdatedApps().length ? `<button class="btn btn-mint btn-block" style="margin-bottom:12px"
+        data-action="check-app-updates">${ico('refresh')} Обновить приложения · ${outdatedApps().length}</button>` : ''}
     <div class="search">
       ${ico('search')}
       <input id="q" type="search" placeholder="Поиск по каталогу" value="${esc(S.query)}" autocomplete="off">
@@ -910,6 +922,58 @@
     </div></div>`;
   }
 
+  /* ------------------------------------------- что нового / обновления приложений */
+
+  function outdatedApps() {
+    return arr(S.content.android).filter((a) => {
+      const v = a.packageName ? S.installed[a.packageName] : null;
+      return !!(v && a.version && cmpVer(v, a.version) < 0);
+    });
+  }
+
+  function pvWhatsNew() {
+    const releases = arr(S.content.releases);
+    if (!releases.length) {
+      return `<div class="page-head"><button class="back-btn" data-action="back">${ico('back')}</button>
+        <h1>Что нового</h1></div><div class="empty">Список изменений появится в content.json (поле releases).</div>`;
+    }
+    return `
+    <div class="page-head">
+      <button class="back-btn" data-action="back">${ico('back')}</button>
+      <h1>Что нового</h1>
+    </div>
+    <p style="font-size:13px;color:var(--muted);margin:-6px 0 14px">История версий хаба — что реально менялось.</p>
+    ${releases.map((r, i) => `
+      <div class="card" style="margin-top:${i ? '10px' : '0'}">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <b style="font-size:16px">v${esc(r.version)}</b>
+          ${i === 0 ? '<span class="chip mint">текущая</span>' : ''}
+          <span style="margin-left:auto;font-size:11.5px;color:var(--dim)">${esc(r.date || '')}</span>
+        </div>
+        <ul class="bullets" style="margin-top:10px">${arr(r.items).map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+      </div>`).join('')}`;
+  }
+
+  function sheetAppUpdates(list) {
+    if (!list.length) {
+      toast('Все приложения из каталога обновлены');
+      return;
+    }
+    openSheet(`
+      <h2 class="sheet-title">Есть обновления · ${list.length}</h2>
+      <p class="sheet-sub">Версии в каталоге новее установленных на этом устройстве.</p>
+      ${list.map((a) => `
+        <button class="link-row" data-action="install" data-id="${esc(a.id)}">
+          <span class="r-ico" style="background:linear-gradient(150deg,${esc(a.tint)},${esc(a.tint)}66);color:#fff">${esc(a.glyph)}</span>
+          <span class="r-txt"><b>${esc(a.name)}</b>
+            <span>${esc(S.installed[a.packageName] || '')} → ${esc(a.version)} · ${esc(a.size || '')}</span></span>
+          ${ico('download', 'chev')}
+        </button>`).join('')}
+      <div class="s-actions" style="margin-top:14px">
+        <button class="btn btn-ghost" data-action="close-sheet">Закрыть</button>
+      </div>`);
+  }
+
   function pvUpdates() {
     const cur = 'v' + (S.env.versionName || '1.0.0') + ' · code ' + (S.env.versionCode || 1);
     const u = S.update;
@@ -971,6 +1035,14 @@
           <button class="${S.theme === 'dark' ? 'on' : ''}" data-action="set-theme" data-mode="dark">${ico('moon')} Тёмная</button>
           <button class="${S.theme === 'light' ? 'on' : ''}" data-action="set-theme" data-mode="light">${ico('sun')} Светлая</button>
         </div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:10px">
+      <b style="font-size:13.5px">Версии и обновления</b>
+      <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+        <button class="btn btn-ghost" style="flex:1 1 150px" data-action="whatsnew">${ico('sparkle')} Что нового</button>
+        <button class="btn btn-ghost" style="flex:1 1 150px" data-action="check-app-updates">${ico('refresh')} Приложения</button>
       </div>
     </div>
 
@@ -1368,6 +1440,13 @@
         S.source = 'bundled'; initContent(); render(); toast('Кэш очищен'); break;
       case 'exit': try { N.exitApp(); } catch (e) {} break;
 
+      case 'whatsnew': go('whatsnew'); break;
+      case 'check-app-updates': {
+        refreshInstalledNoRender();
+        sheetAppUpdates(outdatedApps());
+        logEvent('app_updates_check', { outdated: outdatedApps().length });
+        break;
+      }
       case 'open-url': try { N.openUrl(el.dataset.url || ''); } catch (e) {} break;
       case 'close-sheet': closeSheet(); break;
 

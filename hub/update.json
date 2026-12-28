@@ -1,14 +1,14 @@
 {
-  "versionCode": 8,
-  "versionName": "1.5.2",
-  "apkUrl": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v1.5.2/GrapeScriptHub-1.5.2.apk",
-  "sha256": "1b0c1d3d79439ce4a3c5c7c9b96644fb19a3da1ec0a6887b46359a1538ae89f8",
+  "versionCode": 9,
+  "versionName": "1.6.0",
+  "apkUrl": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v1.6.0/GrapeScriptHub-1.6.0.apk",
+  "sha256": "c524ca711436b15aa919204def2e2215392ce478082448bb31ad06cae4ade031",
   "sizeBytes": 144464,
   "size": "0,1 МБ",
   "mandatory": false,
   "changelog": [
-    "Год основания: ноябрь 2025",
-    "Тема Aero применяется на установленных сборках",
-    "Переключатель тем: Aero · тёмная · светлая"
+    "Экран «Что нового» с историей версий",
+    "Проверка обновлений приложений по установленным версиям",
+    "Карточка «Версии и обновления» в настройках"
   ]
 }

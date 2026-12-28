@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OWNER = "GrapeGG-developer"
 MIRROR_REPO = "grapescript-hub"          # публичное зеркало для приватных APK
 MIRROR_TAG = "v1.3.0"          # приватные зеркала остаются здесь
-HUB_TAG = "v1.5.2"              # актуальный релиз хаба
+HUB_TAG = "v1.6.0"              # актуальный релиз хаба
 
 SDK_TO_ANDROID = {21: "5.0", 22: "5.1", 23: "6.0", 24: "7.0", 25: "7.1",
                   26: "8.0", 27: "8.1", 28: "9", 29: "10", 30: "11",
@@ -95,6 +95,32 @@ CURATED = {
 }
 
 
+def releases_from_changelog():
+    """CHANGELOG.md → content.releases (единый источник правды о версиях)."""
+    path = os.path.join(ROOT, "CHANGELOG.md")
+    if not os.path.exists(path):
+        return []
+    out, cur = [], None
+    for line in open(path, encoding="utf-8"):
+        line = line.rstrip()
+        m = re.match(r"^##\s+([0-9][^\s]*)", line)
+        if m:
+            if cur:
+                out.append(cur)
+            rest = line[3:].strip()
+            date = rest.split("—", 1)[1].strip() if "—" in rest else ""
+            cur = {"version": m.group(1), "date": date, "items": []}
+        elif cur is not None and line.startswith(("- ", "* ")):
+            item = line[2:].replace("**", "").replace("`", "").strip()
+            cur["items"].append(item)
+        elif cur is not None and line.strip() and cur["items"] and line.startswith("  "):
+            # перенесённая строка из CHANGELOG — приклеиваем к предыдущему пункту
+            cur["items"][-1] = cur["items"][-1].rstrip() + " " + line.strip().replace("`", "")
+    if cur:
+        out.append(cur)
+    return [r for r in out if r["items"]]
+
+
 def android_ver(sdk):
     if not sdk:
         return "—"
@@ -159,7 +185,7 @@ def main():
     content = json.load(open(content_path))
 
     ver = {4: "1.3.0", 5: "1.4.0"}
-    hub_version = "1.5.2"
+    hub_version = "1.6.0"
     gsp_version = "1.0.0"
 
     existing = {a["id"]: a for a in content["android"]}
@@ -196,6 +222,7 @@ def main():
     entries.sort(key=lambda e: (0 if e.get("featured") else 1, e["name"].lower()))
     catalog += entries
 
+    content["releases"] = releases_from_changelog()
     content["android"] = catalog
     content["updatedAt"] = "2026-12-27"
     news = content.get("news", [])
@@ -215,6 +242,7 @@ def main():
         })
     content["news"] = news
 
+    print(f"   версий в «Что нового»: {len(content['releases'])}")
     json.dump(content, open(content_path, "w"), ensure_ascii=False, indent=2)
     print(f"✅ content.json: {len(catalog)} записей в каталоге "
           f"({len(entries)} из GitHub + hub + GSP)")
