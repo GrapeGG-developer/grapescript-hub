@@ -260,6 +260,26 @@
       "minSdk": 24,
       "targetSdk": 34,
       "error": null
+    },
+    {
+      "repo": "velvet-care",
+      "repo_desc": "Velvet Care Desktop Application",
+      "topics": [],
+      "private": false,
+      "tag": "v2.2.0",
+      "published": "2026-12-29T18:31:49Z",
+      "asset_id": 966781237,
+      "asset": "Velvet-Care-Android-v2.2.0.apk",
+      "size_kb": 14072,
+      "url": "https://github.com/GrapeGG-developer/velvet-care/releases/download/v2.2.0/Velvet-Care-Android-v2.2.0.apk",
+      "api_url": "https://api.github.com/repos/GrapeGG-developer/velvet-care/releases/assets/966781237",
+      "package": "com.velvetcare.app",
+      "versionCode": 22,
+      "versionName": "2.2.0",
+      "label": "",
+      "minSdk": 22,
+      "targetSdk": 34,
+      "error": null
     }
   ]
 }
