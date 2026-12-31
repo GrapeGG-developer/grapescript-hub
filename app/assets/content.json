@@ -388,22 +388,22 @@
       "id": "com-lockhunter-app",
       "name": "LockHunter",
       "desc": "Modern Windows USB-key screen locker (USB Raptor analog): raw LHFS flash drive, ML-DSA-87 signed .hunter key, custom lock themes, tray autostart, emergency phone unlock by fingerprint via self-hosted relay.",
-      "version": "1.0.0",
-      "size": "16,7 МБ",
+      "version": "1213",
+      "size": "21,5 МБ",
       "minAndroid": "10",
       "glyph": "LO",
       "tint": "#8B5CF6",
       "tags": [
         "Приложение"
       ],
-      "url": "https://github.com/GrapeGG-developer/LockHunter/releases/download/v1.2.0.2/LockHunter-v1.2.0.2.apk",
+      "url": "https://github.com/GrapeGG-developer/LockHunter/releases/download/v1213/LockHunter-v1213.apk",
       "highlights": [
-        "Версия 1.0.0 · 16,7 МБ · Android 10+",
+        "Версия 1213 · 21,5 МБ · Android 10+",
         "Скачивается напрямую из GitHub-релиза",
         "Хаб проверит наличие обновлений сам"
       ],
       "packageName": "com.lockhunter.app",
-      "versionCode": 1,
+      "versionCode": 12,
       "source": "https://github.com/GrapeGG-developer/LockHunter",
       "updatedAt": "2026-12-31"
     },
