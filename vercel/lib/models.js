@@ -16,6 +16,18 @@ const TOKEN = process.env.GITHUB_TOKEN || '';
  *   provider_base, provider_key, provider_model
  * Если ничего не задано — пробуем GitHub Models с нашим PAT.
  */
+/** Путь к chat-completions: у разных провайдеров он разный. */
+function endpointOf(base) {
+  const b = String(base || '').replace(/\/+$/, '');
+  if (b.endsWith('/openai')) return b;                    // pollinations
+  if (b.endsWith('/chat/completions')) return b;
+  return b + '/chat/completions';
+}
+
+/** Бесплатный провайдер без ключа — чтобы всё работало из коробки. */
+const FREE_BASE = 'https://text.pollinations.ai/openai';
+const FREE_MODEL = 'openai-fast';
+
 async function provider() {
   let flags = {};
   try {
@@ -23,10 +35,11 @@ async function provider() {
     flags = Object.fromEntries(rows.map((r) => [r.key, r.value]));
   } catch { /* таблицы может не быть */ }
   const base = (flags.provider_base || process.env.PROVIDER_BASE || '').replace(/\/+$/, '');
-  const key = flags.provider_key || process.env.PROVIDER_KEY || TOKEN;
+  const key = flags.provider_key || process.env.PROVIDER_KEY || '';
   const model = flags.provider_model || process.env.PROVIDER_MODEL || '';
   if (base) return { base, key, model, kind: 'custom' };
-  return { base: 'https://models.github.ai/inference', key, model, kind: 'github' };
+  // ключа нет — бесплатный провайдер (лимит: 1 ответ в 45 секунд на сеть)
+  return { base: FREE_BASE, key: '', model: model || FREE_MODEL, kind: 'free' };
 }
 const MAX_KNOWLEDGE_CHARS = 4000;
 const MAX_HISTORY = 12;
@@ -34,7 +47,7 @@ const MAX_HISTORY = 12;
 export const DEFAULT_BACKEND = 'openai/gpt-4o-mini';
 
 export function modelsReady() {
-  return Boolean(TOKEN || process.env.PROVIDER_KEY);
+  return true; // бесплатный провайдер доступен всегда
 }
 
 /* -------------------------------------------------------------- знания */
@@ -113,10 +126,9 @@ const TOOL_SPEC = [{
 
 async function callBackend(payload) {
   const p = await provider();
-  if (!p.key) throw new Error('провайдер не настроен: добавь ключ в GSP Admin → Модели');
-  if (p.model && !payload.model) payload.model = p.model;
+  if (p.model) payload.model = p.model;
 
-  const res = await fetch(`${p.base}/chat/completions`, {
+  const res = await fetch(endpointOf(p.base), {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${p.key}`,
@@ -130,13 +142,13 @@ async function callBackend(payload) {
   let json = null;
   try { json = JSON.parse(text); } catch { json = null; }
 
+  if (json && (json.error?.code === 'FREE_LIMIT' || res.status === 429)) {
+    throw new Error('бесплатный провайдер просит паузу: 1 ответ в 45 секунд. Подожди или добавь свой ключ в «Провайдер».');
+  }
+
   if (!json) {
     // GitHub Models без права «Models» отвечает 200 и текстом OK — это не ответ модели
-    throw new Error(
-      p.kind === 'github'
-        ? 'провайдер не отвечает: у токена нет доступа к Models. Задай OpenAI-совместимый ключ в Настройках пульта.'
-        : `провайдер вернул не JSON (HTTP ${res.status}): ${text.slice(0, 120)}`
-    );
+    throw new Error(`провайдер вернул не JSON (HTTP ${res.status}): ${text.slice(0, 140)}`);
   }
   if (!res.ok) throw new Error(json.error?.message || json.message || `модель ответила ${res.status}`);
   return json;
@@ -176,8 +188,11 @@ export async function chat(model, history, session = '') {
     }))
   ];
 
+  const prov = await provider();
+  const toolsAllowed = Boolean(model.tools) && prov.kind === 'custom';
+
   const base = {
-    model: model.backend || DEFAULT_BACKEND,
+    model: model.backend || prov.model || DEFAULT_BACKEND,
     temperature: Number(model.temperature ?? 0.7),
     max_tokens: Math.min(Number(model.max_tokens ?? 700), 2000)
   };
@@ -189,14 +204,14 @@ export async function chat(model, history, session = '') {
   // до трёх шагов агентного цикла: модель может попросить страницу, мы её отдаём
   for (let step = 0; step < 3; step++) {
     const payload = { ...base, messages };
-    if (model.tools && toolCalls < 3) payload.tools = TOOL_SPEC;
+    if (toolsAllowed && toolCalls < 3) payload.tools = TOOL_SPEC;
 
     const json = await callBackend(payload);
     const msg = json.choices?.[0]?.message || {};
     if (msg.content) answer = String(msg.content);
 
     const calls = msg.tool_calls || [];
-    if (!calls.length || !model.tools || toolCalls >= 3) break;
+    if (!calls.length || !toolsAllowed || toolCalls >= 3) break;
 
     messages.push({ role: 'assistant', content: msg.content || '', tool_calls: calls });
     for (const call of calls) {
@@ -230,4 +245,43 @@ export async function chat(model, history, session = '') {
   }
 
   return { answer, usedTools, knowledge: knowledge.map((k) => k.title) };
+}
+
+
+/** Запрос «в один ход»: используется агентами кода, поиска и дистилляции. */
+export async function ask(prompt, { system = '', temperature = 0.3, maxTokens = 900 } = {}) {
+  const json = await callBackend({
+    messages: [
+      ...(system ? [{ role: 'system', content: system }] : []),
+      { role: 'user', content: String(prompt).slice(0, 12000) }
+    ],
+    temperature,
+    max_tokens: Math.min(maxTokens, 2000)
+  });
+  const msg = json.choices?.[0]?.message || {};
+  return String(msg.content || '').trim();
+}
+
+/** Вытащить JSON из ответа модели, даже если он в ```json-блоке или с текстом вокруг. */
+export function extractJson(text) {
+  const raw = String(text || '');
+  const fenced = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
+  const candidate = fenced ? fenced[1] : raw;
+  const first = candidate.indexOf('{');
+  const firstArr = candidate.indexOf('[');
+  const start = firstArr >= 0 && (first < 0 || firstArr < first) ? firstArr : first;
+  if (start < 0) return null;
+  const opener = candidate[start];
+  const closer = opener === '[' ? ']' : '}';
+  let depth = 0;
+  for (let i = start; i < candidate.length; i++) {
+    if (candidate[i] === opener) depth++;
+    else if (candidate[i] === closer) {
+      depth--;
+      if (!depth) {
+        try { return JSON.parse(candidate.slice(start, i + 1)); } catch { return null; }
+      }
+    }
+  }
+  return null;
 }

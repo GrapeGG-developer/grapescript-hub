@@ -23,10 +23,19 @@ TARGETS = [
 def gsp_apk_name() -> str:
     if not os.path.isdir(RELEASE):
         return ""
-    for f in sorted(os.listdir(RELEASE)):
-        if f.startswith("GrapeScriptGSP-") and f.endswith(".apk"):
-            return f
-    return ""
+    found = [f for f in os.listdir(RELEASE)
+             if f.startswith("GrapeScriptGSP-") and f.endswith(".apk")]
+    if not found:
+        return ""
+
+    def key(name):
+        ver = name[len("GrapeScriptGSP-"):-len(".apk")]
+        parts = []
+        for chunk in ver.split("."):
+            parts.append(int(chunk) if chunk.isdigit() else 0)
+        return parts
+
+    return sorted(found, key=key)[-1]
 
 
 def main() -> None:

@@ -1,7 +1,19 @@
 {
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/api/gateway", "destination": "/api/gateway" },
-    { "source": "/api/((?!(?:gateway)).*)", "destination": "/api/gateway?p=$1" }
-  ]
+    {
+      "source": "/api/gateway",
+      "destination": "/api/gateway"
+    },
+    {
+      "source": "/api/((?!(?:gateway)).*)",
+      "destination": "/api/gateway?p=$1"
+    }
+  ],
+  "functions": {
+    "api/gateway.js": {
+      "maxDuration": 60,
+      "memory": 1024
+    }
+  }
 }

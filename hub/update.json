@@ -1,15 +1,14 @@
 {
-  "versionCode": 12,
-  "versionName": "1.9.0",
-  "apkUrl": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v1.9.0/GrapeScriptHub-1.9.0.apk",
-  "sha256": "e979f8478a0809cdba8445d2feedbb7a12278d93659cfc872f33a9bba77a5258",
-  "sizeBytes": 156752,
-  "size": "0,1 МБ",
+  "versionCode": 13,
+  "versionName": "2.0.0",
+  "apkUrl": "GrapeScriptHub-2.0.0.apk",
+  "sha256": "14ecd65559bd4a54a256be28adcf1fa44f95ac54bacbaa8638f2891b850877b4",
+  "sizeBytes": 164944,
+  "size": "0,2 МБ",
   "mandatory": false,
   "changelog": [
-    "Раздел «Эксперименты»: микро-ЛМ и чат с моделями",
-    "Микро-модель обучается на телефоне и работает без сети",
-    "Голосовой режим: микрофон и синтез речи",
-    "Модели компании: знания из текста и ссылок, агентный доступ в интернет"
+    "Нейро-ЛМ: настоящая сеть 6→32→буквы, Adam, сохранение весов",
+    "Картинки по тексту, Исследователь со сносками, Звонок голосом",
+    "Каталог: 16 Android + 31 ПК, все ссылки живые"
   ]
 }

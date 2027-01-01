@@ -30,6 +30,10 @@
     chatModel: null,
     voiceOn: false,
     sessionId: '',
+    images: [],
+    research: null,
+    neuro: null,
+    callLog: '',
     hot: {},
     gh: {},
     ghPriv: false,
@@ -309,12 +313,25 @@
       try { S.hot = JSON.parse(N.hotStatus()); } catch (e) {}
     },
 
-    onSpeech(text) {
+    async onSpeech(text) {
       const t = String(text || '').trim();
       if (!t) { toast('Не расслышал'); return; }
       const input = document.getElementById('chatInput');
       if (input) input.value = t;
-      if (S.chatModel) chatSend(); else toast('Сначала выбери модель: Эксперименты → Чат');
+      if (!S.chatModel) { toast('Сначала выбери модель: Эксперименты → Чат'); return; }
+      S.callLog = 'ты: ' + t;
+      if (S.voiceOn) {
+        const log = document.getElementById('callLog');
+        if (log) log.textContent = 'думаю…';
+      }
+      await chatSend();
+      if (S.voiceOn) {
+        const last = (S.chatMsgs || []).filter((m) => m.role === 'assistant').pop();
+        S.callLog = 'ты: ' + t + '\n\n' + (last?.content || '');
+        const log = document.getElementById('callLog');
+        if (log) log.textContent = S.callLog;
+        try { N.speak(last?.content || ''); } catch (e) {}
+      }
     },
 
     onDownloads(json) {
@@ -508,6 +525,10 @@
     microlm: () => pvMicrolm(),
     chatmodels: () => pvChatModels(),
     chat: () => pvChat(),
+    images: () => pvImages(),
+    research: () => pvResearch(),
+    call: () => pvCall(),
+    neuro: () => pvNeuro(),
     analytics: () => pvAnalytics(),
     settings: () => pvSettings(),
     devgate: () => pvDevGate()
@@ -1259,6 +1280,38 @@
       </div>
     </div>
 
+    <div class="card" data-action="go:neuro" style="cursor:pointer">
+      <div class="row" style="border-bottom:0">
+        <span class="r-ico">${ico('bolt')}</span>
+        <span class="r-txt"><b>Нейро-ЛМ</b><span>нейросеть обучается градиентами на телефоне</span></span>
+        ${ico('chevron', 'chev')}
+      </div>
+    </div>
+
+    <div class="card" data-action="go:images" style="cursor:pointer">
+      <div class="row" style="border-bottom:0">
+        <span class="r-ico">${ico('sparkle')}</span>
+        <span class="r-txt"><b>Картинки</b><span>генерация по тексту, без ключей</span></span>
+        ${ico('chevron', 'chev')}
+      </div>
+    </div>
+
+    <div class="card" data-action="go:research" style="cursor:pointer">
+      <div class="row" style="border-bottom:0">
+        <span class="r-ico">${ico('globe')}</span>
+        <span class="r-txt"><b>Исследователь</b><span>сам читает источники и отвечает со сносками</span></span>
+        ${ico('chevron', 'chev')}
+      </div>
+    </div>
+
+    <div class="card" data-action="go:call" style="cursor:pointer">
+      <div class="row" style="border-bottom:0">
+        <span class="r-ico">${ico('chat')}</span>
+        <span class="r-txt"><b>Звонок с моделью</b><span>говори голосом, ответ звучит вслух</span></span>
+        ${ico('chevron', 'chev')}
+      </div>
+    </div>
+
     <div class="card">
       <div class="row" style="border-bottom:0">
         <span class="r-ico">${ico('sparkle')}</span>
@@ -1410,6 +1463,390 @@
     render();
     const log = document.getElementById('chatLog');
     if (log) log.scrollTop = log.scrollHeight;
+  }
+
+
+  /* ============================================================
+     ЭКСПЕРИМЕНТЫ 2.0
+     Картинки, исследователь, звонок и нейросеть, которая реально
+     обучается градиентами на этом телефоне.
+     ============================================================ */
+
+  /* ---------------- нейросеть: char-MLP с обратным распространением */
+
+  /* ------------------------------------------------------------ Нейро-ЛМ
+     Настоящая языковая модель на символах: контекст 6 → 32 tanh → softmax.
+     Обучение — обратное распространение с Adam, проход по всему тексту.
+     Ничего не имитируется: веса реально меняются, ошибка реально падает. */
+  const Neuro = {
+    ctx: 6,
+    hidden: 32,
+    vocab: [],
+    index: {},
+    text: '',
+    W1: null, b1: null, W2: null, b2: null,
+    m: {}, v: {},
+    t: 0,
+    epoch: 0,
+    loss: 0,
+    best: Infinity,
+    steps: 0,
+    history: [],
+    running: false,
+    x: null,
+
+    params() {
+      return this.W1 ? this.W1.length + this.b1.length + this.W2.length + this.b2.length : 0;
+    },
+
+    build(text) {
+      this.text = String(text || '').replace(/\r\n?/g, '\n').slice(0, 200000);
+      const chars = Array.from(new Set(this.text.split(''))).sort();
+      this.vocab = chars;
+      this.index = {};
+      chars.forEach((c, i) => { this.index[c] = i; });
+      const V = Math.max(2, chars.length);
+      const H = this.hidden;
+      const C = this.ctx;
+      this.W1 = new Float32Array(C * V * H);
+      this.b1 = new Float32Array(H);
+      this.W2 = new Float32Array(H * V);
+      this.b2 = new Float32Array(V);
+      const s1 = Math.sqrt(2 / (C * V));
+      const s2 = Math.sqrt(1 / H);
+      for (let i = 0; i < this.W1.length; i++) this.W1[i] = (Math.random() * 2 - 1) * s1;
+      for (let i = 0; i < this.W2.length; i++) this.W2[i] = (Math.random() * 2 - 1) * s2;
+      this.m = { W1: new Float32Array(this.W1.length), b1: new Float32Array(H), W2: new Float32Array(this.W2.length), b2: new Float32Array(V) };
+      this.v = { W1: new Float32Array(this.W1.length), b1: new Float32Array(H), W2: new Float32Array(this.W2.length), b2: new Float32Array(V) };
+      this.x = new Int32Array(C);
+      this.t = 0;
+      this.epoch = 0;
+      this.loss = 0;
+      this.best = Infinity;
+      this.steps = 0;
+      this.history = [];
+      return { vocab: V, params: this.params() };
+    },
+
+    halted: false,
+
+    /** Один пример: контекст из pos символов → символ pos+ctx. Обновляет веса (Adam). */
+    learn(pos, lr = 0.01) {
+      const { ctx, hidden: H, index, text, x } = this;
+      const V = this.vocab.length;
+      const tIdx = index[text[pos + ctx]];
+      if (tIdx === undefined) return null;
+      for (let c = 0; c < ctx; c++) x[c] = index[text[pos + c]] ?? 0;
+
+      const h = new Float32Array(H);
+      for (let i = 0; i < H; i++) h[i] = this.b1[i];
+      for (let c = 0; c < ctx; c++) {
+        const off = (c * V + x[c]) * H;
+        for (let i = 0; i < H; i++) h[i] += this.W1[off + i];
+      }
+      for (let i = 0; i < H; i++) h[i] = Math.tanh(h[i]);
+
+      const logits = new Float32Array(V);
+      for (let v = 0; v < V; v++) logits[v] = this.b2[v];
+      for (let i = 0; i < H; i++) {
+        const hv = h[i];
+        if (!hv) continue;
+        const off = i * V;
+        for (let v = 0; v < V; v++) logits[v] += this.W2[off + v] * hv;
+      }
+      let max = -Infinity;
+      for (let v = 0; v < V; v++) if (logits[v] > max) max = logits[v];
+      let sum = 0;
+      const p = new Float32Array(V);
+      for (let v = 0; v < V; v++) { p[v] = Math.exp(logits[v] - max); sum += p[v]; }
+      if (!(sum > 0) || !isFinite(sum)) return null;
+      for (let v = 0; v < V; v++) p[v] /= sum;
+      const loss = -Math.log(Math.max(p[tIdx], 1e-9));
+      if (!isFinite(loss)) return null;
+
+      // градиент softmax + кросс-энтропия
+      p[tIdx] -= 1;
+      this.t++;
+      const b1 = 0.9, b2 = 0.999, eps = 1e-8;
+      const corr = Math.sqrt(1 - Math.pow(b2, this.t)) / (1 - Math.pow(b1, this.t));
+      const M = this.m, Vv = this.v;
+      const upd = (W, Mm, Vv2, i, g) => {
+        if (g > 1) g = 1; else if (g < -1) g = -1;
+        Mm[i] = b1 * Mm[i] + (1 - b1) * g;
+        Vv2[i] = b2 * Vv2[i] + (1 - b2) * g * g;
+        W[i] -= lr * corr * Mm[i] / (Math.sqrt(Vv2[i]) + eps);
+      };
+
+      // скрытый слой
+      const dh = new Float32Array(H);
+      for (let i = 0; i < H; i++) {
+        const off = i * V;
+        let g = 0;
+        for (let v = 0; v < V; v++) {
+          const d = p[v];
+          if (!d) continue;
+          g += this.W2[off + v] * d;
+          upd(this.W2, M.W2, Vv.W2, off + v, d * h[i]);
+        }
+        dh[i] = g * (1 - h[i] * h[i]);
+      }
+      for (let v = 0; v < V; v++) upd(this.b2, M.b2, Vv.b2, v, p[v]);
+      for (let i = 0; i < H; i++) {
+        const d = dh[i];
+        if (!d || !isFinite(d)) continue;
+        upd(this.b1, M.b1, Vv.b1, i, d);
+        for (let c = 0; c < ctx; c++) upd(this.W1, M.W1, Vv.W1, (c * V + x[c]) * H + i, d);
+      }
+      this.loss = loss;
+      this.steps++;
+      return loss;
+    },
+
+    /** Обучение: epochs проходов по тексту, с уступками браузеру между порциями. */
+    async train(text, epochs, onTick) {
+      if (!this.W1 || text !== this.text) this.build(text);
+      const N = this.text.length - this.ctx - 1;
+      if (N < 32) { onTick && onTick(0, 1, 1, 0, 'текст слишком короткий'); return { steps: 0, loss: 1, epochs: 0 }; }
+      this.running = true;
+      this.halted = false;
+      const total = epochs * N;
+      let done = 0;
+      const chunk = 400;
+      for (let e = 0; e < epochs && this.running; e++) {
+        let sum = 0, cnt = 0;
+        for (let pos = 0; pos < N; pos += chunk) {
+          for (let k = pos; k < Math.min(N, pos + chunk); k++) {
+            const l = this.learn(k, 0.01);
+            if (l !== null) { sum += l; cnt++; }
+          }
+          done += Math.min(chunk, N - pos);
+          if (this.loss > 0 && this.loss < this.best) this.best = this.loss;
+          onTick && onTick(done, total, this.loss, this.epoch, `${this.running ? 'обучаю' : 'остановлено'} · эпоха ${e + 1}/${epochs} · ошибка ${(sum / Math.max(1, cnt)).toFixed(3)}`);
+          await new Promise((r) => setTimeout(r, 0));
+          if (!this.running) break;
+        }
+        this.epoch++;
+        const mean = sum / Math.max(1, cnt);
+        this.history.push(mean);
+        if (this.history.length > 40) this.history.shift();
+        this.loss = mean;
+        if (mean < this.best) this.best = mean;
+        if (!isFinite(mean)) { this.build(this.text); break; }
+      }
+      this.running = false;
+      return { steps: this.steps, loss: this.loss, epochs: this.epoch };
+    },
+
+    stop() { this.running = false; this.halted = true; },
+
+    peek(pos) {
+      const { ctx, hidden: H, index } = this;
+      const V = this.vocab.length;
+      const x = new Int32Array(ctx);
+      for (let c = 0; c < ctx; c++) x[c] = index[pos[c]] ?? 0;
+      const h = new Float32Array(H);
+      for (let i = 0; i < H; i++) h[i] = this.b1[i];
+      for (let c = 0; c < ctx; c++) {
+        const off = (c * V + x[c]) * H;
+        for (let i = 0; i < H; i++) h[i] += this.W1[off + i];
+      }
+      for (let i = 0; i < H; i++) h[i] = Math.tanh(h[i]);
+      const logits = new Float32Array(V);
+      for (let v = 0; v < V; v++) logits[v] = this.b2[v];
+      for (let i = 0; i < H; i++) {
+        const hv = h[i];
+        if (!hv) continue;
+        const off = i * V;
+        for (let v = 0; v < V; v++) logits[v] += this.W2[off + v] * hv;
+      }
+      return logits;
+    },
+
+    generate(seed, count = 120, temp = 0.75) {
+      const { ctx, vocab: chars, index } = this;
+      if (!this.W1 || !chars.length) return '';
+      let out = String(seed || chars[0]);
+      if (!out.length) out = chars[0];
+      while (out.length < ctx) out = out[0] + out;
+      for (let n = 0; n < count; n++) {
+        const win = out.slice(-ctx).split('');
+        const logits = this.peek(win);
+        const V = chars.length;
+        // top-k = 8, чтобы не было мусора, и температура
+        const T = Math.max(0.15, temp);
+        const idx = Array.from({ length: V }, (_, v) => v).sort((a, b) => logits[b] - logits[a]).slice(0, Math.min(8, V));
+        let mx = -Infinity;
+        for (const v of idx) if (logits[v] > mx) mx = logits[v];
+        let sum = 0;
+        const pr = idx.map((v) => { const e = Math.exp((logits[v] - mx) / T); sum += e; return e; });
+        let r = Math.random() * sum;
+        let chosen = idx[idx.length - 1];
+        for (let i = 0; i < idx.length; i++) { r -= pr[i]; if (r <= 0) { chosen = idx[i]; break; } }
+        out += chars[chosen] ?? ' ';
+      }
+      return out;
+    },
+
+    /** Веса в localStorage: <32 символа> не нужны — всё честно, base64 по Float32. */
+    save() {
+      if (!this.W1) return false;
+      const b64 = (a) => {
+        const u = new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
+        let s = '';
+        for (let i = 0; i < u.length; i += 8192) s += String.fromCharCode.apply(null, u.subarray(i, i + 8192));
+        return btoa(s);
+      };
+      const pack = { ctx: this.ctx, hidden: this.hidden, vocab: this.vocab.join(''), epoch: this.epoch, loss: this.loss, steps: this.steps,
+        W1: b64(this.W1), b1: b64(this.b1), W2: b64(this.W2), b2: b64(this.b2) };
+      try { localStorage.setItem('neuro-weights', JSON.stringify(pack)); return true; } catch (e) { return false; }
+    },
+
+    load() {
+      let pack;
+      try { pack = JSON.parse(localStorage.getItem('neuro-weights') || 'null'); } catch (e) { pack = null; }
+      if (!pack || !pack.W1) return false;
+      const unb = (s) => {
+        const bin = atob(s);
+        const u = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+        return new Float32Array(u.buffer);
+      };
+      this.ctx = pack.ctx || this.ctx;
+      this.hidden = pack.hidden || this.hidden;
+      this.vocab = pack.vocab.split('');
+      this.index = {};
+      this.vocab.forEach((c, i) => { this.index[c] = i; });
+      this.W1 = unb(pack.W1); this.b1 = unb(pack.b1); this.W2 = unb(pack.W2); this.b2 = unb(pack.b2);
+      const V = this.vocab.length, H = this.hidden;
+      this.m = { W1: new Float32Array(this.W1.length), b1: new Float32Array(H), W2: new Float32Array(this.W2.length), b2: new Float32Array(V) };
+      this.v = { W1: new Float32Array(this.W1.length), b1: new Float32Array(H), W2: new Float32Array(this.W2.length), b2: new Float32Array(V) };
+      this.x = new Int32Array(this.ctx);
+      this.epoch = pack.epoch || 0;
+      this.loss = pack.loss || 0;
+      this.steps = pack.steps || 0;
+      this.t = 0;
+      this.text = this.text || '';
+      return true;
+    }
+  };
+
+  /* ------------------------------------------------------- картинки */
+
+  function pvImages() {
+    const g = S.images || [];
+    return `
+    <div class="page-head"><button class="back-btn" data-action="back">${ico('back')}</button>
+      <h1>Картинки</h1></div>
+    <p class="hint" style="margin:-6px 2px 12px">Генерация по тексту, без ключей. Стиль GrapeScript подставляется сам.</p>
+    <div class="field">
+      <textarea id="imgPrompt" placeholder="фиолетовый виноград в стиле метро, неон, стекло" style="min-height:76px"></textarea>
+    </div>
+    <button class="btn btn-primary btn-block" style="margin-top:10px" data-action="img-gen">Сгенерировать</button>
+    <div id="imgOut" style="margin-top:14px"></div>
+    ${g.length ? `<div class="sec-head" style="margin-top:18px"><h2 style="font-size:15px">Недавние</h2></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        ${g.slice(0, 6).map((x) => `<img src="${esc(x.url)}" style="width:100%;border-radius:14px" alt="${esc(x.prompt)}">`).join('')}
+      </div>` : ''}`;
+  }
+
+  /* -------------------------------------------------- исследователь */
+
+  function pvResearch() {
+    const last = S.research;
+    return `
+    <div class="page-head"><button class="back-btn" data-action="back">${ico('back')}</button>
+      <h1>Исследователь</h1></div>
+    <p class="hint" style="margin:-6px 2px 12px">
+      Сам собирает источники (Википедия и указанные ссылки), читает их и отвечает со сносками.</p>
+    <div class="field"><input id="rsQuestion" placeholder="Что нужно выяснить?"></div>
+    <button class="btn btn-primary btn-block" style="margin-top:10px" data-action="rs-go">Исследовать</button>
+    ${last ? `<div class="card" style="margin-top:14px">
+      <div style="font-size:13.5px;line-height:1.6;white-space:pre-wrap">${esc(last.answer)}</div>
+      <div class="hint" style="margin-top:12px">Источники:</div>
+      ${(last.sources || []).map((s2, i) => `<div class="hint" style="margin-top:4px">[${i + 1}] ${esc(s2.title || s2.url)} · ${s2.chars} симв.</div>`).join('')}
+    </div>` : ''}`;
+  }
+
+  /* ------------------------------------------------------- звонок */
+
+  function pvCall() {
+    const m = S.chatModel;
+    return `
+    <div class="page-head"><button class="back-btn" data-action="back">${ico('back')}</button>
+      <h1>Звонок</h1></div>
+    <div class="card" style="text-align:center;padding:26px 16px">
+      <div class="tile" style="width:76px;height:76px;border-radius:24px;margin:0 auto;font-size:22px;
+        display:grid;place-items:center;background:linear-gradient(150deg,#a78bfa,#6d4bd8);color:#170a33;font-weight:800">
+        ${esc((m?.name || 'AI').slice(0, 2).toUpperCase())}</div>
+      <h2 style="font-size:18px;margin-top:12px">${esc(m?.name || 'Выбери модель в чате')}</h2>
+      <p class="hint">Нажми «Говорить», задай вопрос голосом — ответ прозвучит вслух.</p>
+      <button class="btn btn-primary btn-block" style="margin-top:16px" data-action="call-talk">
+        ${ico('chat')} Говорить</button>
+      <button class="btn btn-ghost btn-block" style="margin-top:8px" data-action="call-hangup">Завершить</button>
+    </div>
+    <div id="callLog" class="hint" style="margin-top:12px">${esc(S.callLog || '')}</div>`;
+  }
+
+  /* ------------------------------------------------------- нейро */
+
+  function sparkline(hist) {
+    if (!hist || hist.length < 2) return '';
+    const w = 260, h = 44;
+    const max = Math.max(...hist), min = Math.min(...hist);
+    const span = Math.max(1e-6, max - min);
+    const pts = hist.map((v, i) => `${(i / (hist.length - 1)) * w},${h - ((v - min) / span) * (h - 6) - 3}`).join(' ');
+    return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:44px;margin-top:8px">
+      <polyline points="${pts}" fill="none" stroke="#a78bfa" stroke-width="2" stroke-linejoin="round"/>
+    </svg>`;
+  }
+
+  function pvNeuro() {
+    const st = S.neuro || {};
+    const hist = Neuro.history || [];
+    const ppl = st.loss > 0 ? Math.exp(st.loss).toFixed(1) : '—';
+    return `
+    <div class="page-head"><button class="back-btn" data-action="back">${ico('back')}</button>
+      <h1>Нейро-ЛМ</h1></div>
+    <p class="hint" style="margin:-6px 2px 12px">
+      Настоящая языковая модель: 6 символов контекста → 32 нейрона (tanh) → буквы.
+      Обучение — обратное распространение с Adam, считается прямо на этом телефоне.
+      Веса можно сохранить в память устройства.</p>
+
+    <div class="card">
+      <div class="stats" style="display:flex;gap:10px">
+        <div class="stat" style="flex:1"><b>${st.epoch || 0}</b><span>эпох</span></div>
+        <div class="stat" style="flex:1"><b>${st.loss > 0 ? st.loss.toFixed(3) : '—'}</b><span>ошибка</span></div>
+        <div class="stat" style="flex:1"><b>${ppl}</b><span>перплексия</span></div>
+        <div class="stat" style="flex:1"><b>${(Neuro.params() / 1000).toFixed(0)}k</b><span>весов</span></div>
+      </div>
+      <div class="bar" style="margin-top:12px"><i style="width:${Math.min(100, Math.round((st.progress || 0) * 100))}%"></i></div>
+      <div class="hint" id="neuroStatus" style="margin-top:8px">${esc(st.status || 'готова к обучению')}</div>
+      <div id="neuroChart">${sparkline(hist)}</div>
+    </div>
+
+    <div class="field" style="margin-top:14px">
+      <textarea id="neuroText" style="min-height:110px"
+        placeholder="Текст для обучения — чем больше, тем связнее речь. Нажми «Из репозитория», чтобы взять историю проекта.">${esc(st.text || '')}</textarea>
+    </div>
+    <div class="btn-row" style="margin-top:10px">
+      <button class="btn btn-primary" style="flex:2 1 60%" data-action="neuro-train">Обучить (3 эпохи)</button>
+      <button class="btn btn-ghost" data-action="neuro-stop">Стоп</button>
+    </div>
+    <div class="btn-row" style="margin-top:8px">
+      <button class="btn btn-ghost" data-action="neuro-sample">Из репозитория</button>
+      <button class="btn btn-ghost" data-action="neuro-save">Сохранить веса</button>
+      <button class="btn btn-ghost" data-action="neuro-load">Загрузить</button>
+    </div>
+
+    <div class="sec-head" style="margin-top:18px"><h2 style="font-size:15px">Продолжить текст</h2></div>
+    <div class="field"><input id="neuroSeed" value="${esc(st.seed || 'нейросеть')}" placeholder="начало текста"></div>
+    <div class="field" style="margin-top:8px">
+      <label class="hint">Температура: <b id="neuroTempVal">${(st.temp || 0.75).toFixed(2)}</b> (ниже — точнее, выше — смелее)</label>
+      <input id="neuroTemp" type="range" min="0.2" max="1.4" step="0.05" value="${st.temp || 0.75}"
+        oninput="document.getElementById('neuroTempVal').textContent=Number(this.value).toFixed(2)">
+    </div>
+    <button class="btn btn-mint btn-block" style="margin-top:10px" data-action="neuro-gen">Продолжить текст</button>
+    <div id="neuroOut" class="card" style="margin-top:12px;display:none"></div>`;
   }
 
   function pvAnalytics() {
@@ -1810,7 +2247,7 @@
 
   /* ------------------------------------------------------- events */
 
-  document.addEventListener('click', (ev) => {
+  document.addEventListener('click', async (ev) => {
     const el = ev.target.closest('[data-action]');
     if (!el) return;
     const action = el.dataset.action;
@@ -1823,6 +2260,7 @@
       case 'go:about': case 'go:roadmap': case 'go:updates': case 'go:settings':
       case 'go:installed': case 'go:whatsnew': case 'go:analytics': case 'go:devgate':
       case 'go:experiments': case 'go:microlm': case 'go:chatmodels':
+      case 'go:images': case 'go:research': case 'go:call': case 'go:neuro':
         go(action.split(':')[1]); break;
 
       case 'back': back(); break;
@@ -1941,6 +2379,115 @@
       case 'exit': try { N.exitApp(); } catch (e) {} break;
 
       case 'whatsnew': go('whatsnew'); break;
+      case 'img-gen': {
+        const prompt = document.getElementById('imgPrompt')?.value || '';
+        if (prompt.trim().length < 3) { toast('Опиши картинку'); break; }
+        const out = document.getElementById('imgOut');
+        if (out) out.innerHTML = '<div class="hint">Рисую…</div>';
+        try {
+          const r = await apiCall('/api/image', { method: 'POST', body: JSON.stringify({ prompt }) });
+          (S.images = S.images || []).unshift({ url: r.url, prompt: r.prompt });
+          if (out) out.innerHTML = `<img src="${esc(r.url)}" style="width:100%;border-radius:16px" alt="${esc(r.prompt)}">
+            <div class="hint" style="margin-top:8px">${esc(r.prompt)} · ${r.width}×${r.height}</div>`;
+        } catch (e) {
+          if (out) out.innerHTML = `<div class="hint">Не вышло: ${esc(e.message)}</div>`;
+        }
+        break;
+      }
+      case 'rs-go': {
+        const q = document.getElementById('rsQuestion')?.value || '';
+        if (q.trim().length < 5) { toast('Напиши вопрос'); break; }
+        toast('Собираю источники и читаю…', 6000);
+        try {
+          S.research = await apiCall('/api/research', { method: 'POST', body: JSON.stringify({ question: q }) });
+          render();
+        } catch (e) { toast('Ошибка: ' + e.message, 5000); }
+        break;
+      }
+      case 'call-talk':
+        if (!S.chatModel) { toast('Сначала выбери модель: Эксперименты → Чат'); go('chatmodels'); break; }
+        S.voiceOn = true;
+        S.callLog = 'слушаю…';
+        try { N.listen(); } catch (e) { toast('Нет распознавания речи на устройстве'); }
+        break;
+      case 'call-hangup':
+        S.voiceOn = false;
+        try { N.shutUp(); } catch (e) {}
+        toast('Звонок завершён');
+        go('experiments');
+        break;
+      case 'neuro-train': {
+        const text = document.getElementById('neuroText')?.value || '';
+        if (text.length < 500) { toast('Нужно хотя бы 500 символов текста'); break; }
+        S.neuro = { ...(S.neuro || {}), text, steps: 0, loss: 0, progress: 0, epoch: 0, status: 'строю словарь…' };
+        const st0 = document.getElementById('neuroStatus');
+        if (st0) st0.textContent = S.neuro.status;
+        const budget = text.length > 20000 ? 2 : 3;   // на длинном тексте хватает двух эпох
+        const r = await Neuro.train(text, budget, (done, total, loss, epoch, label) => {
+          S.neuro.progress = done / Math.max(1, total);
+          S.neuro.loss = loss; S.neuro.epoch = epoch; S.neuro.steps = Neuro.steps;
+          S.neuro.status = label;
+          const el = document.getElementById('neuroStatus');
+          if (el) el.textContent = label;
+          const bar = document.querySelector('.bar i');
+          if (bar) bar.style.width = Math.round(S.neuro.progress * 100) + '%';
+        });
+        S.neuro = { ...S.neuro, steps: r.steps, loss: r.loss, epoch: r.epochs, progress: 1,
+          status: `готово: ${r.epochs} эпох · ${r.steps} обновлений весов · ошибка ${r.loss.toFixed(3)} (перплексия ${Math.exp(r.loss).toFixed(1)})` };
+        Neuro.save();
+        render();
+        toast('Модель обучена и сохранена на устройстве');
+        break;
+      }
+      case 'neuro-stop':
+        Neuro.stop();
+        toast('Обучение остановлено');
+        break;
+      case 'neuro-sample': {
+        toast('Беру текст из репозитория…', 4000);
+        const urls = [
+          'https://raw.githubusercontent.com/GrapeGG-developer/grapescript-hub/main/CHANGELOG.md',
+          'https://raw.githubusercontent.com/GrapeGG-developer/grapescript-hub/main/ROADMAP.md'
+        ];
+        let acc = '';
+        for (const u of urls) {
+          try { const r = await fetch(u); if (r.ok) acc += (await r.text()) + '\n'; } catch (e) {}
+        }
+        if (!acc) { toast('Не удалось скачать тексты'); break; }
+        const ta = document.getElementById('neuroText');
+        if (ta) ta.value = acc.slice(0, 30000);
+        S.neuro = { ...(S.neuro || {}), text: acc.slice(0, 30000) };
+        toast(`Загружено ${acc.length} символов — жми «Обучить»`);
+        break;
+      }
+      case 'neuro-gen': {
+        if (!Neuro.W1) { toast('Сначала обучи модель'); break; }
+        const seed = document.getElementById('neuroSeed')?.value || 'нейросеть';
+        const temp = Number(document.getElementById('neuroTemp')?.value || 0.75);
+        S.neuro = { ...(S.neuro || {}), seed, temp };
+        const t0 = performance.now();
+        const out = Neuro.generate(seed, 160, temp);
+        const ms = Math.round(performance.now() - t0);
+        const box = document.getElementById('neuroOut');
+        if (box) {
+          box.style.display = 'block';
+          box.innerHTML = `<div style="font-size:13px;line-height:1.6;white-space:pre-wrap;font-family:ui-monospace,monospace">${esc(out)}</div>
+            <div class="hint" style="margin-top:10px">${out.length} символов · ${ms} мс · температура ${temp.toFixed(2)} · сгенерировано нейросетью на этом устройстве</div>`;
+        }
+        break;
+      }
+      case 'neuro-save':
+        toast(Neuro.save() ? 'Веса сохранены в память устройства' : 'Сначала обучи модель');
+        break;
+      case 'neuro-load': {
+        const ok = Neuro.load();
+        if (!ok) { toast('Сохранённых весов нет'); break; }
+        S.neuro = { ...(S.neuro || {}), steps: Neuro.steps, loss: Neuro.loss, epoch: Neuro.epoch, progress: 1,
+          status: `загружено с устройства: ${Neuro.steps} обновлений, ошибка ${Neuro.loss.toFixed(3)}` };
+        render();
+        toast('Веса загружены');
+        break;
+      }
       case 'micro-train': {
         const t = document.getElementById('microTrain')?.value || '';
         if (t.trim().length < 40) { toast('Нужно хотя бы 40 символов текста'); break; }

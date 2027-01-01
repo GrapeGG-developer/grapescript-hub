@@ -26,6 +26,10 @@ import adminKnowledge from '../handlers/admin/knowledge.js';
 import adminModels from '../handlers/admin/models.js';
 import adminPublish from '../handlers/admin/publish.js';
 import adminRelease from '../handlers/admin/release.js';
+import adminCode from '../handlers/admin/code.js';
+import adminDistill from '../handlers/admin/distill.js';
+import image from '../handlers/image.js';
+import research from '../handlers/research.js';
 
 const ROUTES = {
   'activate': activate,
@@ -43,7 +47,11 @@ const ROUTES = {
   'admin/knowledge': adminKnowledge,
   'admin/models': adminModels,
   'admin/publish': adminPublish,
-  'admin/release': adminRelease
+  'admin/release': adminRelease,
+  'admin/code': adminCode,
+  'admin/distill': adminDistill,
+  'image': image,
+  'research': research
 };
 
 export default async function handler(req, res) {
