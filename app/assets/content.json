@@ -118,7 +118,7 @@
     {
       "id": "gsp-admin",
       "name": "GSP Admin",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "size": "42 КБ",
       "minAndroid": "8.0",
       "glyph": "AD",
@@ -138,7 +138,7 @@
         "Редактор контента и публикация одним нажатием",
         "Флаги сервера: стоп-кран, минимальные версии, объявления"
       ],
-      "url": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/admin-v1.1.0/GrapeScriptAdmin-1.1.0.apk"
+      "url": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/admin-v1.1.1/GrapeScriptAdmin-1.1.1.apk"
     },
     {
       "id": "gpr-greentune-unblock",

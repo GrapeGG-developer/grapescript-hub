@@ -360,7 +360,7 @@
         </div>
         <div class="lead" style="margin:10px 0 0">${esc(m.tagline || '—')}</div>
         <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
-          <span class="chip acc">${m.knowledge || 0} знаний</span>
+          <span class="chip acc">${m.knowledge || 0} ${plural(m.knowledge || 0, ['знание','знания','знаний'])}</span>
           <span class="chip">${m.tools ? 'сеть' : 'офлайн'}</span>
           <span class="chip">t° ${m.temperature}</span>
         </div>
