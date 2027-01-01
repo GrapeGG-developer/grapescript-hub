@@ -1815,7 +1815,7 @@
     <div class="card">
       <div class="stats" style="display:flex;gap:10px">
         <div class="stat" style="flex:1"><b>${st.epoch || 0}</b><span>эпох</span></div>
-        <div class="stat" style="flex:1"><b>${st.loss > 0 ? st.loss.toFixed(3) : '—'}</b><span>ошибка</span></div>
+        <div class="stat" style="flex:1"><b>${st.loss > 0 ? (st.loss < 0.01 ? st.loss.toFixed(4) : st.loss.toFixed(3)) : '—'}</b><span>ошибка</span></div>
         <div class="stat" style="flex:1"><b>${ppl}</b><span>перплексия</span></div>
         <div class="stat" style="flex:1"><b>${(Neuro.params() / 1000).toFixed(0)}k</b><span>весов</span></div>
       </div>

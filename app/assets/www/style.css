@@ -854,3 +854,7 @@ input[type="range"]::-moz-range-track { height: 6px; border-radius: 99px; backgr
 input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #fff; border: 3px solid var(--accent); }
 .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
 .btn-row > .btn { flex: 1 1 30%; min-width: 104px; }
+
+/* поля ввода всегда на всю ширину карточки */
+.field { width: 100%; }
+.field input, .field textarea, .field select { width: 100%; box-sizing: border-box; }
