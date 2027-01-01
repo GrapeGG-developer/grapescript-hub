@@ -17,7 +17,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OWNER = "GrapeGG-developer"
 MIRROR_REPO = "grapescript-hub"          # публичное зеркало для приватных APK
 MIRROR_TAG = "v1.3.0"          # приватные зеркала остаются здесь
-HUB_TAG = "v1.8.0"              # актуальный релиз хаба
+HUB_TAG = "v1.9.0"              # актуальный релиз хаба
 
 SDK_TO_ANDROID = {21: "5.0", 22: "5.1", 23: "6.0", 24: "7.0", 25: "7.1",
                   26: "8.0", 27: "8.1", 28: "9", 29: "10", 30: "11",
@@ -185,7 +185,7 @@ def main():
     content = json.load(open(content_path))
 
     ver = {4: "1.3.0", 5: "1.4.0"}
-    hub_version = "1.8.0"
+    hub_version = "1.9.0"
     gsp_version = "1.1.1"
 
     existing = {a["id"]: a for a in content["android"]}
@@ -194,7 +194,7 @@ def main():
 
     hub.update({
         "id": "hub", "name": "GrapeScript Hub", "version": hub_version,
-        "size": human_size(150), "minAndroid": "7.0", "glyph": "GS", "tint": "#8B5CF6",
+        "size": human_size(154), "minAndroid": "7.0", "glyph": "GS", "tint": "#8B5CF6",
         "tags": ["Хаб", "Обновления"], "featured": True, "badge": "Это приложение",
         "packageName": "com.grapescript.hub",
         "desc": "Единый центр экосистемы: новости компании, каталог Android-приложений и программ "
@@ -219,18 +219,19 @@ def main():
 
     # GSP Admin — отдельное приложение-пульт (только для владельца экосистемы)
     admin = {
-        "id": "gsp-admin", "name": "GSP Admin", "version": "1.0.1",
+        "id": "gsp-admin", "name": "GSP Admin", "version": "1.1.0",
         "size": human_size(42), "minAndroid": "8.0", "glyph": "AD", "tint": "#A78BFA",
         "tags": ["Пульт", "Только для владельца"], "featured": True, "badge": "Пульт экосистемы",
         "packageName": "com.grapescript.admin",
         "desc": "Полный контроль: устройства с GSP, команды в реальном времени, "
                 "визуальный редактор новостей и проектов, выпуск релизов и флаги без пересборки.",
-        "highlights": ["Устройства, заряд, приложения, матрица пакетов",
+        "highlights": ["Фабрика моделей: семейства, знания, публикация",
+                       "Устройства, заряд, приложения, матрица пакетов",
                        "Команды: тост, ссылка, APK, синхронизация, отключение",
                        "Редактор контента и публикация одним нажатием",
                        "Флаги сервера: стоп-кран, минимальные версии, объявления"],
         "url": (f"https://github.com/{OWNER}/{MIRROR_REPO}/releases/download/"
-                f"admin-v1.0.1/GrapeScriptAdmin-1.0.1.apk"),
+                f"admin-v1.1.0/GrapeScriptAdmin-1.1.0.apk"),
     }
 
     catalog = [e for e in (hub, gsp, admin) if e]

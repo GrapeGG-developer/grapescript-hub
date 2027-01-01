@@ -1,15 +1,15 @@
 {
-  "versionCode": 11,
-  "versionName": "1.8.0",
-  "apkUrl": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v1.8.0/GrapeScriptHub-1.8.0.apk",
-  "sha256": "6d0b97dcfd124c6ed50927cf7045483e87c7121abde660d666e39f749d17273f",
-  "sizeBytes": 152656,
+  "versionCode": 12,
+  "versionName": "1.9.0",
+  "apkUrl": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v1.9.0/GrapeScriptHub-1.9.0.apk",
+  "sha256": "e979f8478a0809cdba8445d2feedbb7a12278d93659cfc872f33a9bba77a5258",
+  "sizeBytes": 156752,
   "size": "0,1 МБ",
   "mandatory": false,
   "changelog": [
-    "Тёмное 3D-метро: новая тема по умолчанию",
-    "Каталог: 15 Android + 28 проектов ПК и веб",
-    "GSP Admin в каталоге — пульт управления",
-    "Живые цифры на главной"
+    "Раздел «Эксперименты»: микро-ЛМ и чат с моделями",
+    "Микро-модель обучается на телефоне и работает без сети",
+    "Голосовой режим: микрофон и синтез речи",
+    "Модели компании: знания из текста и ссылок, агентный доступ в интернет"
   ]
 }

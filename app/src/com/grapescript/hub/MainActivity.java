@@ -3,12 +3,18 @@ package com.grapescript.hub;
 import android.app.Activity;
 import android.graphics.Color;
 import android.os.Bundle;
+import android.speech.RecognizerIntent;
+import android.speech.tts.TextToSpeech;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.ConsoleMessage;
+import android.content.Intent;
+import android.widget.Toast;
+import java.util.ArrayList;
+import java.util.Locale;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -138,6 +144,63 @@ public class MainActivity extends Activity {
         restartPolling();
     }
 
+    /* ---------------------------------------------------- голос */
+
+    private static final int REQ_SPEECH = 4242;
+    private TextToSpeech tts;
+    private boolean ttsReady = false;
+
+    void initTts() {
+        if (tts != null) return;
+        tts = new TextToSpeech(this, status -> {
+            ttsReady = status == TextToSpeech.SUCCESS;
+            if (ttsReady) {
+                try { tts.setLanguage(new Locale("ru", "RU")); } catch (Exception ignored) {}
+            }
+        });
+    }
+
+    void speak(String text) {
+        initTts();
+        if (tts == null) return;
+        // TTS инициализируется асинхронно — ждём готовности до 2 секунд
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            try { tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "gsp"); } catch (Exception ignored) {}
+        }, ttsReady ? 0 : 1500);
+    }
+
+    void ttsStop() {
+        if (tts != null) { try { tts.stop(); } catch (Exception ignored) {} }
+    }
+
+    void listen() {
+        try {
+            Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ru-RU");
+            i.putExtra(RecognizerIntent.EXTRA_PROMPT, "Говори — GrapeScript слушает");
+            startActivityForResult(i, REQ_SPEECH);
+        } catch (Exception e) {
+            Toast.makeText(this, "На телефоне нет распознавания речи", Toast.LENGTH_LONG).show();
+            evalJs("window.HubCB&&HubCB.onSpeech && HubCB.onSpeech('')");
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int result, Intent data) {
+        if (req == REQ_SPEECH) {
+            String text = "";
+            if (result == RESULT_OK && data != null) {
+                ArrayList<String> r = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+                if (r != null && !r.isEmpty()) text = r.get(0);
+            }
+            String safe = text.replace("\\", "\\\\").replace("'", "\\'").replace("\n", " ");
+            evalJs("window.HubCB&&HubCB.onSpeech && HubCB.onSpeech('" + safe + "')");
+            return;
+        }
+        super.onActivityResult(req, result, data);
+    }
+
     @Override
     protected void onPause() {
         pollHandler.removeCallbacks(poller);
@@ -165,6 +228,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        if (tts != null) { try { tts.shutdown(); } catch (Exception ignored) {} tts = null; }
         if (web != null) {
             web.removeJavascriptInterface("HubNative");
             web.destroy();

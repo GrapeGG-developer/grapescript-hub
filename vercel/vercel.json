@@ -1,14 +1,7 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
-  "headers": [
-    {
-      "source": "/hub/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=60, must-revalidate" }]
-    },
-    {
-      "source": "/api/(.*)",
-      "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }]
-    }
+  "rewrites": [
+    { "source": "/api/gateway", "destination": "/api/gateway" },
+    { "source": "/api/((?!(?:gateway)).*)", "destination": "/api/gateway?p=$1" }
   ]
 }

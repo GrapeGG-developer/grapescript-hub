@@ -1,12 +1,12 @@
 /** Сквозной тест пульта: устройство → команда → доставка → подтверждение → публикация. */
-import heartbeat from '../vercel/api/gsp/heartbeat.js';
-import ack from '../vercel/api/gsp/ack.js';
-import event from '../vercel/api/gsp/event.js';
-import diag from '../vercel/api/gsp/diag.js';
-import devices from '../vercel/api/admin/devices.js';
-import command from '../vercel/api/admin/command.js';
-import flags from '../vercel/api/admin/flags.js';
-import publish from '../vercel/api/admin/publish.js';
+import heartbeat from '../vercel/handlers/gsp/heartbeat.js';
+import ack from '../vercel/handlers/gsp/ack.js';
+import event from '../vercel/handlers/gsp/event.js';
+import diag from '../vercel/handlers/gsp/diag.js';
+import devices from '../vercel/handlers/admin/devices.js';
+import command from '../vercel/handlers/admin/command.js';
+import flags from '../vercel/handlers/admin/flags.js';
+import publish from '../vercel/handlers/admin/publish.js';
 
 function mkReq(method, body = {}, headers = {}) {
   return { method, body, headers: { 'content-type': 'application/json', ...headers } };

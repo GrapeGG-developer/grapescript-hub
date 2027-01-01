@@ -379,6 +379,32 @@ public class NativeBridge {
         }
     }
 
+    /** Озвучить текст (голосовой режим экспериментов). */
+    @JavascriptInterface
+    public void speak(String text) {
+        if (!(activity instanceof MainActivity)) return;
+        final MainActivity act = (MainActivity) activity;
+        act.runOnUiThread(() -> act.speak(text == null ? "" : text));
+    }
+
+    /** Слушать микрофон: результат придёт в window.HubCB.onSpeech(text). */
+    @JavascriptInterface
+    public void listen() {
+        if (!(activity instanceof MainActivity)) return;
+        final MainActivity act = (MainActivity) activity;
+        act.runOnUiThread(act::listen);
+    }
+
+    /** Перестать говорить. */
+    @JavascriptInterface
+    public void shutUp() {
+        if (!(activity instanceof MainActivity)) return;
+        final MainActivity act = (MainActivity) activity;
+        act.runOnUiThread(() -> {
+            try { act.ttsStop(); } catch (Exception ignored) {}
+        });
+    }
+
     // ---------------------------------------------------------------- GitHub
 
     @JavascriptInterface

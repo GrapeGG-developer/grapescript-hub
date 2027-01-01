@@ -26,6 +26,10 @@
     installed: {},
     onlyUpdates: false,
     qHistory: [],
+    chatMsgs: [],
+    chatModel: null,
+    voiceOn: false,
+    sessionId: '',
     hot: {},
     gh: {},
     ghPriv: false,
@@ -305,6 +309,14 @@
       try { S.hot = JSON.parse(N.hotStatus()); } catch (e) {}
     },
 
+    onSpeech(text) {
+      const t = String(text || '').trim();
+      if (!t) { toast('Не расслышал'); return; }
+      const input = document.getElementById('chatInput');
+      if (input) input.value = t;
+      if (S.chatModel) chatSend(); else toast('Сначала выбери модель: Эксперименты → Чат');
+    },
+
     onDownloads(json) {
       renderDownloads(json);
     }
@@ -492,6 +504,10 @@
     updates: () => pvUpdates(),
     whatsnew: () => pvWhatsNew(),
     installed: () => pvInstalled(),
+    experiments: () => pvExperiments(),
+    microlm: () => pvMicrolm(),
+    chatmodels: () => pvChatModels(),
+    chat: () => pvChat(),
     analytics: () => pvAnalytics(),
     settings: () => pvSettings(),
     devgate: () => pvDevGate()
@@ -516,7 +532,14 @@
     document.body.classList.remove('gated');
     const top = S.stack.length ? S.stack[S.stack.length - 1] : { name: S.tab, params: {} };
     const fn = routes[top.name] || routes.home;
-    view.innerHTML = fn(top.params) + offlineNote();
+    const out = fn(top.params);
+    if (out && typeof out.then === 'function') {
+      view.innerHTML = `<div class="empty">${ico('sparkle')}<p style="margin-top:10px">Загружаю…</p></div>`;
+      out.then((real) => { if (view.isConnected) view.innerHTML = real + offlineNote(); })
+         .catch((e) => { view.innerHTML = `<div class="empty">${ico('alert')}<p style="margin-top:10px">${esc(e.message)}</p></div>`; });
+    } else {
+      view.innerHTML = out + offlineNote();
+    }
     document.querySelectorAll('.tab').forEach((t) => {
       const name = (t.dataset.action || '').replace('tab:', '');
       t.classList.toggle('is-active', name === S.tab && S.stack.length === 0);
@@ -937,6 +960,11 @@
         <span class="r-txt"><b>Дорожная карта</b><span>Планы на ближайшие кварталы</span></span>
         ${ico('chevron', 'chev')}
       </button>
+      <button class="row" data-action="go:experiments">
+        <span class="r-ico">${ico('sparkle')}</span>
+        <span class="r-txt"><b>Эксперименты</b><span>Микро-ЛМ, чат с моделями, голос</span></span>
+        ${ico('chevron', 'chev')}
+      </button>
       <button class="row" data-action="go:installed">
         <span class="r-ico">${ico('android')}</span>
         <span class="r-txt"><b>Установлено</b><span>${installedApps().length ? 'Из экосистемы: ' + installedApps().length : 'Приложения из каталога на устройстве'}</span></span>
@@ -1094,6 +1122,294 @@
     st[name] = (st[name] || 0) + 1;
     st.__since = st.__since || Date.now();
     localStorage.setItem('localStats', JSON.stringify(st));
+  }
+
+
+  /* ============================================================
+     ЭКСПЕРИМЕНТЫ
+     • Микро-ЛМ — настоящая модель, которая обучается на телефоне
+       (n-граммы с откатом), сохраняется в память и работает без сети.
+     • Чат с семействами моделей компании — через пульт GrapeScript.
+     • Голосовой режим — микрофон и синтез речи на устройстве.
+     ============================================================ */
+
+  const API_BASE = 'https://grapescript-control.vercel.app';
+
+  /* ------------------------------------------------ микро-модель */
+
+  const MicroLM = {
+    data: null,
+    ORDER: 3,
+    CAP: 400000,
+
+    empty() { return { n: {}, total: 0, vocab: 0, chars: 0, trained: 0 }; },
+
+    load() {
+      if (this.data) return this.data;
+      try { this.data = JSON.parse(localStorage.getItem('microModel') || 'null'); } catch (e) { this.data = null; }
+      if (!this.data || !this.data.n) this.data = this.empty();
+      return this.data;
+    },
+
+    save() {
+      try { localStorage.setItem('microModel', JSON.stringify(this.data)); }
+      catch (e) { toast('Не хватило места: модель упрощена'); }
+    },
+
+    /** Кормим текст: строим таблицу «контекст → следующее слово». */
+    train(text) {
+      const d = this.load();
+      const src = String(text || '').slice(0, this.CAP);
+      const tokens = src.toLowerCase()
+        .replace(/[«»"'`]/g, '')
+        .split(/\s+/)
+        .filter(Boolean);
+      for (let i = 0; i < tokens.length; i++) {
+        for (let k = 1; k <= this.ORDER; k++) {
+          if (i - k < 0) continue;
+          const ctx = tokens.slice(i - k, i).join(' ');
+          const w = tokens[i];
+          const bucket = d.n[ctx] || (d.n[ctx] = {});
+          bucket[w] = (bucket[w] || 0) + 1;
+        }
+        d.total++;
+      }
+      d.chars += src.length;
+      d.trained = Date.now();
+      d.vocab = Object.keys(d.n).length;
+      this.data = d;
+      this.save();
+      return { tokens: tokens.length, contexts: d.vocab };
+    },
+
+    /** Продолжение текста: длинный контекст пробуем первым, потом короче. */
+    generate(prompt, count = 40, temp = 0.8) {
+      const d = this.load();
+      const words = String(prompt || '').toLowerCase().trim().split(/\s+/).filter(Boolean);
+      if (!words.length) words.push('grape');
+      const out = [...words];
+      for (let i = 0; i < count; i++) {
+        let bucket = null;
+        for (let k = this.ORDER; k >= 1 && !bucket; k--) {
+          if (out.length < k) continue;
+          bucket = d.n[out.slice(-k).join(' ')];
+        }
+        if (!bucket) break;
+        const entries = Object.entries(bucket);
+        // температура: чем выше, тем ровнее распределение
+        const weights = entries.map(([, c]) => Math.pow(c, 1 / Math.max(0.15, temp)));
+        const sum = weights.reduce((a, b) => a + b, 0);
+        let r = Math.random() * sum;
+        let pick = entries[entries.length - 1][0];
+        for (let j = 0; j < entries.length; j++) {
+          r -= weights[j];
+          if (r <= 0) { pick = entries[j][0]; break; }
+        }
+        out.push(pick);
+      }
+      return out.join(' ');
+    },
+
+    stats() {
+      const d = this.load();
+      return {
+        words: d.total || 0,
+        contexts: d.vocab || 0,
+        chars: d.chars || 0,
+        kb: Math.round(JSON.stringify(d.n || {}).length / 1024),
+        trained: d.trained || 0
+      };
+    },
+
+    reset() {
+      this.data = this.empty();
+      localStorage.removeItem('microModel');
+    }
+  };
+
+  /* ------------------------------------------------------ экраны */
+
+  function pvExperiments() {
+    const st = MicroLM.stats();
+    const hasModel = st.words > 0;
+    return `
+    <div class="sec-head" style="margin-top:4px">
+      <h1 style="font-size:22px;font-weight:780">Эксперименты</h1>
+      <span class="chip">лаборатория</span>
+    </div>
+    <p class="hint" style="margin:-6px 2px 14px">
+      Всё, что здесь есть, работает по-настоящему. Микро-ЛМ учится на этом телефоне,
+      чат — на моделях компании.</p>
+
+    <div class="card" data-action="go:microlm" style="cursor:pointer">
+      <div class="row" style="border-bottom:0">
+        <span class="r-ico">${ico('code')}</span>
+        <span class="r-txt"><b>Микро-ЛМ</b>
+          <span>${hasModel ? `обучена: ${st.words} слов · ${st.contexts} контекстов` : 'обучи свою модель на телефоне'}</span></span>
+        ${ico('chevron', 'chev')}
+      </div>
+    </div>
+
+    <div class="card" data-action="go:chatmodels" style="cursor:pointer">
+      <div class="row" style="border-bottom:0">
+        <span class="r-ico">${ico('chat')}</span>
+        <span class="r-txt"><b>Чат с моделями</b>
+          <span>семейства GrapeScript · интернет и агентные инструменты</span></span>
+        ${ico('chevron', 'chev')}
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="border-bottom:0">
+        <span class="r-ico">${ico('sparkle')}</span>
+        <span class="r-txt"><b>Голосовой режим</b>
+          <span>говори в микрофон, ответ прозвучит вслух</span></span>
+        <button class="btn btn-sm btn-primary" data-action="voice-demo">Проверить</button>
+      </div>
+    </div>
+
+    <div class="hint" style="margin-top:14px">
+      Обучение больших моделей (веса) требует отдельного движка — здесь учатся знания,
+      промпт и микро-модель. Дальше: адаптеры на устройстве.</div>`;
+  }
+
+  function pvMicrolm() {
+    const st = MicroLM.stats();
+    return `
+    <div class="page-head">
+      <button class="back-btn" data-action="back">${ico('back')}</button>
+      <h1>Микро-ЛМ</h1>
+    </div>
+    <p class="hint" style="margin:-6px 2px 14px">
+      Модель на n-граммах учится прямо на телефоне, без сервера и без сети.
+      Чем больше текста — тем связнее ответы.</p>
+
+    <div class="card">
+      <div class="stats" style="display:flex;gap:10px">
+        <div class="stat" style="flex:1"><b>${st.words}</b><span>слов</span></div>
+        <div class="stat" style="flex:1"><b>${st.contexts}</b><span>контекстов</span></div>
+        <div class="stat" style="flex:1"><b>${st.kb} КБ</b><span>в памяти</span></div>
+      </div>
+      ${st.trained ? `<div class="hint" style="margin-top:10px">Обучена ${new Date(st.trained).toLocaleString('ru-RU')}</div>` : ''}
+    </div>
+
+    <div class="field">
+      <textarea id="microTrain" placeholder="Вставь текст: статью, переписку, документацию — всё, чему должна научиться модель"
+        style="min-height:120px"></textarea>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn btn-primary" style="flex:1" data-action="micro-train">Обучить на тексте</button>
+      <button class="btn btn-ghost" data-action="micro-github">Взять из репозитория</button>
+    </div>
+
+    <div class="field" style="margin-top:18px">
+      <input id="microPrompt" placeholder="Начало фразы, например: grapescript" value="grapescript">
+    </div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button class="btn btn-mint" style="flex:1" data-action="micro-gen" ${st.words ? '' : 'disabled'}>Сгенерировать</button>
+      <button class="btn btn-ghost" data-action="micro-reset">Сброс</button>
+    </div>
+    <div id="microOut" class="card" style="margin-top:12px;display:none"></div>`;
+  }
+
+  async function apiCall(path, opts) {
+    const res = await fetch(API_BASE + path, {
+      ...opts,
+      headers: { 'Content-Type': 'application/json', ...(opts?.headers || {}) }
+    });
+    const json = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
+    return json;
+  }
+
+  async function pvChatModels() {
+    let models = [];
+    let err = '';
+    try { models = (await apiCall('/api/models')).models || []; }
+    catch (e) { err = e.message; }
+    if (err) {
+      return `<div class="page-head"><button class="back-btn" data-action="back">${ico('back')}</button>
+        <h1>Чат с моделями</h1></div>
+        <div class="empty">${ico('alert')}<p style="margin-top:10px">Пульт недоступен: ${esc(err)}</p></div>`;
+    }
+    if (!models.length) {
+      return `<div class="page-head"><button class="back-btn" data-action="back">${ico('back')}</button>
+        <h1>Чат с моделями</h1></div>
+        <div class="empty">${ico('chat')}<p style="margin-top:10px">
+          Моделей пока нет. Владелец создаёт семейства в GSP Admin → Модели.</p></div>`;
+    }
+    return `
+    <div class="page-head"><button class="back-btn" data-action="back">${ico('back')}</button>
+      <h1>Чат с моделями</h1></div>
+    <p class="hint" style="margin:-6px 2px 14px">Модели работают на телефоне владельца экосистемы.</p>
+    <div class="list">
+      ${models.map((m) => `<button class="app-row" data-action="chat-open" data-id="${esc(m.id)}">
+        ${tile(m.color || '#a78bfa', m.glyph || 'AI', 46)}
+        <div class="r-txt" style="flex:1">
+          <h3>${esc(m.name)}</h3>
+          <p>${esc(m.tagline || m.family || '')}</p>
+        </div>
+        ${m.internet ? '<span class="chip mint">сеть</span>' : ''}
+      </button>`).join('')}
+    </div>`;
+  }
+
+  function pvChat() {
+    const m = S.chatModel;
+    if (!m) return pvChatModels();
+    const msgs = S.chatMsgs || [];
+    return `
+    <div class="page-head">
+      <button class="back-btn" data-action="back">${ico('back')}</button>
+      <h1>${esc(m.name)}</h1>
+      <button class="icon-btn" data-action="chat-voice" title="Голос">${ico('chat')}</button>
+    </div>
+    <div id="chatLog" style="display:flex;flex-direction:column;gap:10px;margin-bottom:96px">
+      ${msgs.length ? msgs.map((x) => `
+        <div class="card" style="align-self:${x.role === 'user' ? 'flex-end' : 'flex-start'};
+             max-width:88%;background:${x.role === 'user' ? 'rgba(167,139,250,.18)' : ''}">
+          <div style="font-size:13.5px;line-height:1.5;white-space:pre-wrap">${esc(x.content)}</div>
+        </div>`).join('') : `<div class="empty">${ico('chat')}<p style="margin-top:10px">
+          Спроси что-нибудь — модель ответит и при необходимости сходит в интернет.</p></div>`}
+    </div>
+    <div style="position:fixed;left:12px;right:12px;bottom:86px;display:flex;gap:8px">
+      <input id="chatInput" placeholder="Сообщение…" style="flex:1">
+      <button class="btn btn-primary" data-action="chat-send">→</button>
+    </div>`;
+  }
+
+  /* ----------------------------------------------------- действия */
+
+  async function chatSend() {
+    const input = document.getElementById('chatInput');
+    const text = (input?.value || '').trim();
+    if (!text || !S.chatModel) return;
+    input.value = '';
+    S.chatMsgs = S.chatMsgs || [];
+    S.chatMsgs.push({ role: 'user', content: text });
+    S.chatMsgs.push({ role: 'assistant', content: '…' });
+    render();
+    try {
+      const r = await apiCall('/api/chat', {
+        method: 'POST',
+        body: JSON.stringify({
+          modelId: S.chatModel.id,
+          session: S.sessionId,
+          messages: S.chatMsgs.filter((x) => x.content !== '…')
+        })
+      });
+      S.chatMsgs[S.chatMsgs.length - 1] = { role: 'assistant', content: r.answer };
+      if (r.usedTools?.length) toast('Модель читала: ' + r.usedTools.join(', '), 4000);
+      try { if (S.voiceOn && N.speak) N.speak(r.answer); } catch (e) {}
+    } catch (e) {
+      S.chatMsgs[S.chatMsgs.length - 1] = {
+        role: 'assistant',
+        content: 'Не получилось: ' + e.message
+      };
+    }
+    render();
+    const log = document.getElementById('chatLog');
+    if (log) log.scrollTop = log.scrollHeight;
   }
 
   function pvAnalytics() {
@@ -1506,6 +1822,7 @@
 
       case 'go:about': case 'go:roadmap': case 'go:updates': case 'go:settings':
       case 'go:installed': case 'go:whatsnew': case 'go:analytics': case 'go:devgate':
+      case 'go:experiments': case 'go:microlm': case 'go:chatmodels':
         go(action.split(':')[1]); break;
 
       case 'back': back(); break;
@@ -1624,6 +1941,51 @@
       case 'exit': try { N.exitApp(); } catch (e) {} break;
 
       case 'whatsnew': go('whatsnew'); break;
+      case 'micro-train': {
+        const t = document.getElementById('microTrain')?.value || '';
+        if (t.trim().length < 40) { toast('Нужно хотя бы 40 символов текста'); break; }
+        const r = MicroLM.train(t);
+        toast(`Обучено: ${r.tokens} слов, ${r.contexts} контекстов`);
+        render();
+        break;
+      }
+      case 'micro-github': {
+        toast('Беру текст из репозитория…', 4000);
+        fetch('https://raw.githubusercontent.com/GrapeGG-developer/grapescript-hub/main/CHANGELOG.md')
+          .then((r) => r.text())
+          .then((t) => { const res = MicroLM.train(t); toast(`Обучено на CHANGELOG: ${res.tokens} слов`); render(); })
+          .catch(() => toast('Не удалось скачать'));
+        break;
+      }
+      case 'micro-gen': {
+        const p = document.getElementById('microPrompt')?.value || 'grapescript';
+        const out = MicroLM.generate(p, 45, 0.8);
+        const box = document.getElementById('microOut');
+        if (box) {
+          box.style.display = 'block';
+          box.innerHTML = `<div style="font-size:13.5px;line-height:1.6">${esc(out)}</div>
+            <div class="hint" style="margin-top:10px">сгенерировано на телефоне, без сети</div>`;
+        }
+        break;
+      }
+      case 'micro-reset': MicroLM.reset(); toast('Модель сброшена'); render(); break;
+      case 'chat-open': {
+        S.chatModel = { id: el.dataset.id, name: el.querySelector('h3')?.textContent || 'Модель' };
+        S.chatMsgs = [];
+        S.sessionId = S.sessionId || ('s-' + Math.random().toString(36).slice(2, 10));
+        go('chat');
+        break;
+      }
+      case 'chat-send': chatSend(); break;
+      case 'chat-voice': {
+        S.voiceOn = !S.voiceOn;
+        toast(S.voiceOn ? 'Голос включён: ответы будут звучать' : 'Голос выключен');
+        break;
+      }
+      case 'voice-demo':
+        try { N.speak('Голосовой режим GrapeScript работает. Так модель будет отвечать вслух.'); }
+        catch (e) { toast('На этом устройстве нет синтеза речи'); }
+        break;
       case 'analytics': go('analytics'); break;
       case 'reset-stats': localStorage.removeItem('localStats'); toast('Счётчики сброшены'); render(); break;
       case 'only-updates': S.onlyUpdates = !S.onlyUpdates; render(); break;

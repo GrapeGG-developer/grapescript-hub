@@ -67,3 +67,45 @@ CREATE TABLE IF NOT EXISTS flags (
   key   TEXT PRIMARY KEY,
   value TEXT
 );
+
+-- ---------------------------------------------------------------------------
+-- Эксперименты: семейства моделей, знания, переписка
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS models (
+  id            TEXT PRIMARY KEY,
+  slug          TEXT UNIQUE,
+  name          TEXT,
+  family        TEXT,
+  glyph         TEXT,
+  color         TEXT,
+  tagline       TEXT,
+  system_prompt TEXT,
+  backend       TEXT DEFAULT 'openai/gpt-4o-mini',
+  temperature   REAL DEFAULT 0.7,
+  max_tokens    INTEGER DEFAULT 700,
+  tools         INTEGER DEFAULT 1,
+  published     INTEGER DEFAULT 0,
+  owner         TEXT,
+  created       INTEGER,
+  updated       INTEGER
+);
+
+CREATE TABLE IF NOT EXISTS knowledge (
+  id       INTEGER PRIMARY KEY AUTOINCREMENT,
+  model_id TEXT,
+  title    TEXT,
+  source   TEXT,
+  text     TEXT,
+  created  INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_know_model ON knowledge(model_id);
+
+CREATE TABLE IF NOT EXISTS messages (
+  id       INTEGER PRIMARY KEY AUTOINCREMENT,
+  model_id TEXT,
+  session  TEXT,
+  role     TEXT,
+  content  TEXT,
+  ts       INTEGER
+);
+CREATE INDEX IF NOT EXISTS idx_msg_session ON messages(session, ts);

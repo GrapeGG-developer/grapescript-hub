@@ -20,6 +20,8 @@
     devices: [],
     events: [],
     flags: {},
+    models: [],
+    knowledge: {},
     content: null,
     dirty: false,
     screen: { name: 'root', param: null },
@@ -78,6 +80,13 @@
       const d = await api('/api/admin/flags');
       state.flags = d.flags || {};
     } catch (e) { state.flags = {}; }
+  }
+
+  async function loadModels() {
+    try {
+      const d = await api('/api/admin/models');
+      state.models = d.models || [];
+    } catch (e) { state.models = []; state.modelsError = e.message; }
   }
 
   async function loadContent() {
@@ -325,6 +334,77 @@
     }), 30);
   }
 
+  // --- модели
+
+  function pvModels() {
+    const list = state.models;
+    return `
+    ${screenHead('Модели', `${list.length} семейств · обучаются знаниями и промптом${state.modelsError ? ' · ' + state.modelsError : ''}`)}
+    <div class="tiles">
+      <div class="tile" data-act="new-model"><div class="g">${ico('plus')}</div>
+        <div class="n">Новое семейство</div><div class="s">имя, логотип, характер</div></div>
+      <div class="tile" data-act="provider"><div class="g">${ico('bolt')}</div>
+        <div class="n">Провайдер</div><div class="s">ключ и адрес модели</div></div>
+    </div>
+    ${list.length ? list.map((m) => `
+      <div class="card" style="margin-top:12px">
+        <div style="display:flex;gap:12px;align-items:center">
+          <div class="g" style="width:44px;height:44px;border-radius:13px;display:grid;place-items:center;
+            font-weight:800;font-size:13px;color:#170a33;background:linear-gradient(150deg,${esc(m.color || '#a78bfa')},#6d4bd8)">${esc(m.glyph || 'AI')}</div>
+          <div style="flex:1">
+            <b style="font-size:15px">${esc(m.name)}</b>
+            <div class="lead" style="margin:2px 0 0">${esc(m.family || '')} · ${esc(m.backend || '')}</div>
+          </div>
+          <button class="chip ${m.published ? 'ok' : ''}" data-act="model-publish" data-id="${esc(m.id)}" data-on="${m.published ? 1 : 0}">
+            ${m.published ? 'в эфире' : 'черновик'}</button>
+        </div>
+        <div class="lead" style="margin:10px 0 0">${esc(m.tagline || '—')}</div>
+        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+          <span class="chip acc">${m.knowledge || 0} знаний</span>
+          <span class="chip">${m.tools ? 'сеть' : 'офлайн'}</span>
+          <span class="chip">t° ${m.temperature}</span>
+        </div>
+        <div class="btn-row" style="margin-top:12px">
+          <button class="btn ghost" data-act="edit-model" data-id="${esc(m.id)}">Править</button>
+          <button class="btn ghost" data-act="model-knowledge" data-id="${esc(m.id)}">Знания</button>
+          <button class="btn ghost" data-act="model-test" data-id="${esc(m.id)}">Проверить</button>
+          <button class="btn bad" data-act="del-model" data-id="${esc(m.id)}">Удалить</button>
+        </div>
+      </div>`).join('') : `<div class="card empty">Моделей пока нет. Создай первое семейство — оно сразу появится в хабе в разделе «Эксперименты».</div>`}`;
+  }
+
+  function modelForm(m = {}) {
+    sheetForm(m.id ? 'Правка семейства' : 'Новое семейство', [
+      { name: 'name', label: 'Название', value: m.name || '', ph: 'Grape One' },
+      { name: 'family', label: 'Семейство', value: m.family || 'Grape Core' },
+      { name: 'glyph', label: 'Логотип (2 буквы)', value: m.glyph || 'G1' },
+      { name: 'color', label: 'Цвет', value: m.color || '#a78bfa' },
+      { name: 'tagline', label: 'Подпись', value: m.tagline || '', ph: 'чем она особенная' },
+      { name: 'system_prompt', label: 'Характер и правила', type: 'area', value: m.system_prompt || '',
+        ph: 'Ты — … Отвечай … Никогда не …' },
+      { name: 'backend', label: 'Модель-основа', value: m.backend || '' , ph: 'пусто = из настроек провайдера' },
+      { name: 'temperature', label: 'Температура', value: String(m.temperature ?? 0.7) },
+      { name: 'max_tokens', label: 'Лимит ответа (токены)', value: String(m.max_tokens ?? 700) },
+      { name: 'tools', label: 'Доступ в интернет', type: 'select', value: m.tools ? 'да' : 'нет', options: ['да', 'нет'] },
+      { name: 'published', label: 'Публикация', type: 'select', value: m.published ? 'да' : 'нет', options: ['нет', 'да'] }
+    ], async (d) => {
+      try {
+        await api('/api/admin/models', {
+          method: 'POST',
+          body: JSON.stringify({
+            id: m.id, name: d.name, family: d.family, glyph: d.glyph, color: d.color,
+            tagline: d.tagline, system_prompt: d.system_prompt, backend: d.backend,
+            temperature: Number(d.temperature), max_tokens: Number(d.max_tokens),
+            tools: d.tools === 'да', published: d.published === 'да'
+          })
+        });
+        await loadModels();
+        toast('Семейство сохранено');
+        render();
+      } catch (e) { toast('Ошибка: ' + e.message, 4500); }
+    });
+  }
+
   // --- матрица приложений
 
   function pvApps() {
@@ -413,6 +493,7 @@
     <div class="card">
       <div class="row"><b>Связь с пультом</b><span class="right">${ok ? '<span class="chip ok">ок</span>' : '<span class="chip bad">нет</span>'}</span></div>
       <div class="row"><b>Устройств в базе</b><span class="right">${state.devices.length}</span></div>
+      <div class="row"><b>Провайдер моделей</b><span class="right">${state.flags.provider_base ? '<span class="chip ok">настроен</span>' : '<span class="chip warn">нет ключа</span>'}</span></div>
       <div class="row"><b>Флагов</b><span class="right">${Object.keys(state.flags).length}</span></div>
     </div>
     <p class="lead">Команды выполняются в приложении GSP на телефоне. Опасные действия требуют подтверждения словом.</p>`;
@@ -427,6 +508,7 @@
     if (s.name === 'device') html = pvDevice(s.param);
     else if (state.tab === 'dash') html = pvDash();
     else if (state.tab === 'content') html = pvContent();
+    else if (state.tab === 'models') html = pvModels();
     else if (state.tab === 'apps') html = pvApps();
     else if (state.tab === 'flags') html = pvFlags();
     else html = pvSettings();
@@ -441,7 +523,7 @@
         } catch { el.textContent = 'статус неизвестен'; }
       }, 60);
     }
-    $('#topSub').textContent = { dash: 'пульт экосистемы', content: 'визуальный редактор', apps: 'матрица пакетов', flags: 'переключатели', settings: 'адрес и доступ' }[state.tab] || '';
+    $('#topSub').textContent = { dash: 'пульт экосистемы', content: 'визуальный редактор', models: 'фабрика моделей', apps: 'матрица пакетов', flags: 'переключатели', settings: 'адрес и доступ' }[state.tab] || '';
     document.querySelectorAll('.tab').forEach((t) => t.classList.toggle('on', t.dataset.tab === state.tab));
   }
 
@@ -489,11 +571,114 @@
       state.screen = { name: 'root', param: null };
       if (state.tab === 'content' && !state.content) await loadContent();
       if (state.tab === 'flags') await loadFlags();
+      if (state.tab === 'models') await loadModels();
       render();
       return;
     }
 
     switch (act) {
+      case 'new-model': modelForm(); break;
+      case 'edit-model': modelForm(state.models.find((m) => m.id === el.dataset.id) || {}); break;
+      case 'model-publish': {
+        const m = state.models.find((x) => x.id === el.dataset.id);
+        if (!m) break;
+        try {
+          await api('/api/admin/models', { method: 'POST', body: JSON.stringify({ ...m, published: !m.published }) });
+          await loadModels(); toast(m.published ? 'Снято с эфира' : 'Опубликовано'); render();
+        } catch (e) { toast('Ошибка: ' + e.message); }
+        break;
+      }
+      case 'del-model': {
+        try {
+          await api('/api/admin/models', { method: 'POST', body: JSON.stringify({ delete: el.dataset.id }) });
+          await loadModels(); toast('Удалено'); render();
+        } catch (e) { toast('Ошибка: ' + e.message); }
+        break;
+      }
+      case 'model-knowledge': {
+        const id = el.dataset.id;
+        openSheet(`<div class="sheet-title">База знаний</div>
+          <p class="lead">Текст или ссылка — модель будет опираться на это в ответах.</p>
+          <label>Заголовок</label><input id="kn-title" placeholder="О компании">
+          <label>Текст</label><textarea id="kn-text" placeholder="вставь текст"></textarea>
+          <label>…или ссылка</label><input id="kn-url" placeholder="https://…">
+          <div class="btn-row" style="margin-top:14px">
+            <button class="btn" data-act="kn-add" data-id="${esc(id)}">Добавить</button>
+            <button class="btn ghost" data-act="close-sheet">Закрыть</button>
+          </div>
+          <div id="kn-list" class="lead" style="margin-top:14px">загружаю…</div>`);
+        api(`/api/admin/knowledge?modelId=${encodeURIComponent(id)}`).then((d) => {
+          const box = $('#kn-list');
+          if (box) box.innerHTML = (d.items || []).length
+            ? d.items.map((k) => `<div class="row"><b>${esc(k.title)}</b><span class="right">${k.size} симв.</span></div>`).join('')
+            : 'пока пусто';
+        }).catch((e) => { const box = $('#kn-list'); if (box) box.textContent = 'ошибка: ' + e.message; });
+        break;
+      }
+      case 'kn-add': {
+        const body = {
+          modelId: el.dataset.id,
+          title: $('#kn-title')?.value || '',
+          text: $('#kn-text')?.value || '',
+          url: $('#kn-url')?.value || ''
+        };
+        try {
+          const r = await api('/api/admin/knowledge', { method: 'POST', body: JSON.stringify(body) });
+          toast(`Добавлено: ${r.chars} символов`);
+          await loadModels();
+          closeSheet(); render();
+        } catch (e) { toast('Ошибка: ' + e.message, 4500); }
+        break;
+      }
+      case 'model-test': {
+        openSheet(`<div class="sheet-title">Проверка модели</div>
+          <input id="mt-q" placeholder="спроси что-нибудь">
+          <div class="btn-row" style="margin-top:12px">
+            <button class="btn" data-act="model-test-go" data-id="${esc(el.dataset.id)}">Спросить</button>
+            <button class="btn ghost" data-act="close-sheet">Закрыть</button></div>
+          <div id="mt-out" class="lead" style="margin-top:14px"></div>`);
+        break;
+      }
+      case 'model-test-go': {
+        const out = $('#mt-out');
+        const q = $('#mt-q')?.value || 'привет';
+        if (out) out.textContent = 'думаю…';
+        try {
+          const r = await api('/api/chat', {
+            method: 'POST',
+            body: JSON.stringify({ modelId: el.dataset.id, messages: [{ role: 'user', content: q }], session: 'admin-test' })
+          });
+          if (out) out.textContent = r.answer;
+        } catch (e) {
+          if (out) out.textContent = 'Ошибка: ' + e.message;
+        }
+        break;
+      }
+      case 'provider': {
+        openSheet(`<div class="sheet-title">Провайдер модели</div>
+          <p class="lead">Любой OpenAI-совместимый адрес: OpenRouter, Groq, OpenAI, свой сервер.</p>
+          <label>Адрес API</label><input id="pv-base" value="${esc(state.flags.provider_base || '')}" placeholder="https://openrouter.ai/api/v1">
+          <label>Ключ</label><input id="pv-key" value="${esc(state.flags.provider_key || '')}" placeholder="sk-…">
+          <label>Модель по умолчанию</label><input id="pv-model" value="${esc(state.flags.provider_model || '')}" placeholder="openai/gpt-4o-mini">
+          <div class="btn-row" style="margin-top:14px">
+            <button class="btn" data-act="provider-save">Сохранить</button>
+            <button class="btn ghost" data-act="close-sheet">Отмена</button></div>`);
+        break;
+      }
+      case 'provider-save': {
+        try {
+          await api('/api/admin/flags', {
+            method: 'POST',
+            body: JSON.stringify({ flags: {
+              provider_base: $('#pv-base')?.value || '',
+              provider_key: $('#pv-key')?.value || '',
+              provider_model: $('#pv-model')?.value || ''
+            } })
+          });
+          await loadFlags(); closeSheet(); toast('Провайдер сохранён'); render();
+        } catch (e) { toast('Ошибка: ' + e.message); }
+        break;
+      }
       case 'refresh':
         await Promise.all([loadDevices(), loadFlags()]);
         toast('Обновлено');
@@ -662,6 +847,7 @@
     render();
     await Promise.all([loadDevices(), loadFlags()]);
     if (!state.content) await loadContent();
+    await loadModels();
     render();
     setInterval(() => { if (state.tab === 'dash') loadDevices().then(render); }, 60000);
   })();

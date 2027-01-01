@@ -27,16 +27,20 @@ if (!process.env.GITHUB_TOKEN) {
 process.env.ADMIN_KEY = process.env.ADMIN_KEY || '';
 
 const ROUTES = {
-  '/api/config': '../vercel/api/config.js',
-  '/api/gsp/heartbeat': '../vercel/api/gsp/heartbeat.js',
-  '/api/gsp/ack': '../vercel/api/gsp/ack.js',
-  '/api/gsp/event': '../vercel/api/gsp/event.js',
-  '/api/gsp/diag': '../vercel/api/gsp/diag.js',
-  '/api/admin/devices': '../vercel/api/admin/devices.js',
-  '/api/admin/command': '../vercel/api/admin/command.js',
-  '/api/admin/flags': '../vercel/api/admin/flags.js',
-  '/api/admin/publish': '../vercel/api/admin/publish.js',
-  '/api/admin/release': '../vercel/api/admin/release.js'
+  '/api/config': '../vercel/handlers/config.js',
+  '/api/models': '../vercel/handlers/models.js',
+  '/api/chat': '../vercel/handlers/chat.js',
+  '/api/gsp/heartbeat': '../vercel/handlers/gsp/heartbeat.js',
+  '/api/gsp/ack': '../vercel/handlers/gsp/ack.js',
+  '/api/gsp/event': '../vercel/handlers/gsp/event.js',
+  '/api/gsp/diag': '../vercel/handlers/gsp/diag.js',
+  '/api/admin/devices': '../vercel/handlers/admin/devices.js',
+  '/api/admin/command': '../vercel/handlers/admin/command.js',
+  '/api/admin/flags': '../vercel/handlers/admin/flags.js',
+  '/api/admin/knowledge': '../vercel/handlers/admin/knowledge.js',
+  '/api/admin/models': '../vercel/handlers/admin/models.js',
+  '/api/admin/publish': '../vercel/handlers/admin/publish.js',
+  '/api/admin/release': '../vercel/handlers/admin/release.js'
 };
 
 const handlers = {};
