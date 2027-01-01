@@ -169,8 +169,8 @@
       "id": "com-gsynk-app-debug",
       "name": "GSYNK",
       "desc": "Мультитул: яркость и громкость по расписанию, постоянный островок, NFC-связка (HCE), мини-игры, задачи со звонком и озвучкой, OTA-обновления.",
-      "version": "6.2.0",
-      "size": "36,9 МБ",
+      "version": "6.3.0",
+      "size": "37,0 МБ",
       "minAndroid": "11",
       "glyph": "GS",
       "tint": "#5AB0FF",
@@ -178,16 +178,16 @@
         "Инструменты",
         "Автоматизация"
       ],
-      "url": "https://github.com/GrapeGG-developer/GSYNKAPP/releases/download/v6.2.0-fix/app-debug.apk",
+      "url": "https://github.com/GrapeGG-developer/GSYNKAPP/releases/download/v6.3.0/app-debug.apk",
       "highlights": [
         "Профили для HyperOS и MIUI",
         "NFC-эмуляция через HCE",
         "Debug-сборка для тестов"
       ],
       "packageName": "com.gsynk.app.debug",
-      "versionCode": 40,
+      "versionCode": 41,
       "source": "https://github.com/GrapeGG-developer/GSYNKAPP",
-      "updatedAt": "2026-12-02",
+      "updatedAt": "2027-01-01",
       "featured": true
     },
     {
@@ -389,22 +389,22 @@
       "id": "com-lockhunter-app",
       "name": "LockHunter",
       "desc": "Modern Windows USB-key screen locker (USB Raptor analog): raw LHFS flash drive, ML-DSA-87 signed .hunter key, custom lock themes, tray autostart, emergency phone unlock by fingerprint via self-hosted relay.",
-      "version": "1216",
-      "size": "21,5 МБ",
+      "version": "1217",
+      "size": "11,3 МБ",
       "minAndroid": "10",
       "glyph": "LO",
       "tint": "#8B5CF6",
       "tags": [
         "Приложение"
       ],
-      "url": "https://github.com/GrapeGG-developer/LockHunter/releases/download/v1216/LockHunter-v1216.apk",
+      "url": "https://github.com/GrapeGG-developer/LockHunter/releases/download/v1217/LockHunter-v1217.apk",
       "highlights": [
-        "Версия 1216 · 21,5 МБ · Android 10+",
+        "Версия 1217 · 11,3 МБ · Android 10+",
         "Скачивается напрямую из GitHub-релиза",
         "Хаб проверит наличие обновлений сам"
       ],
       "packageName": "com.lockhunter.app",
-      "versionCode": 15,
+      "versionCode": 16,
       "source": "https://github.com/GrapeGG-developer/LockHunter",
       "updatedAt": "2027-01-01"
     },

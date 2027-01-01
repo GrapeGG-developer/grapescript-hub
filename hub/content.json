@@ -73,8 +73,8 @@
       "id": "hub",
       "name": "GrapeScript Hub",
       "desc": "Единый центр экосистемы: новости компании, каталог Android-приложений и программ для ПК, установка и обновления в один тап.",
-      "version": "1.9.0",
-      "size": "154 КБ",
+      "version": "2.0.0",
+      "size": "161 КБ",
       "minAndroid": "7.0",
       "glyph": "GS",
       "tint": "#8B5CF6",
@@ -84,7 +84,7 @@
       ],
       "featured": true,
       "badge": "Это приложение",
-      "url": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v1.9.0/GrapeScriptHub-1.9.0.apk",
+      "url": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v2.0.0/GrapeScriptHub-2.0.0.apk",
       "highlights": [
         "Каталог всех продуктов GrapeScript в одном месте",
         "Самообновление без маркетов",
@@ -169,8 +169,8 @@
       "id": "com-gsynk-app-debug",
       "name": "GSYNK",
       "desc": "Мультитул: яркость и громкость по расписанию, постоянный островок, NFC-связка (HCE), мини-игры, задачи со звонком и озвучкой, OTA-обновления.",
-      "version": "6.2.0",
-      "size": "36,9 МБ",
+      "version": "6.3.0",
+      "size": "37,0 МБ",
       "minAndroid": "11",
       "glyph": "GS",
       "tint": "#5AB0FF",
@@ -178,16 +178,16 @@
         "Инструменты",
         "Автоматизация"
       ],
-      "url": "https://github.com/GrapeGG-developer/GSYNKAPP/releases/download/v6.2.0-fix/app-debug.apk",
+      "url": "https://github.com/GrapeGG-developer/GSYNKAPP/releases/download/v6.3.0/app-debug.apk",
       "highlights": [
         "Профили для HyperOS и MIUI",
         "NFC-эмуляция через HCE",
         "Debug-сборка для тестов"
       ],
       "packageName": "com.gsynk.app.debug",
-      "versionCode": 40,
+      "versionCode": 41,
       "source": "https://github.com/GrapeGG-developer/GSYNKAPP",
-      "updatedAt": "2026-12-02",
+      "updatedAt": "2027-01-01",
       "featured": true
     },
     {
@@ -389,22 +389,22 @@
       "id": "com-lockhunter-app",
       "name": "LockHunter",
       "desc": "Modern Windows USB-key screen locker (USB Raptor analog): raw LHFS flash drive, ML-DSA-87 signed .hunter key, custom lock themes, tray autostart, emergency phone unlock by fingerprint via self-hosted relay.",
-      "version": "1216",
-      "size": "21,5 МБ",
+      "version": "1217",
+      "size": "11,3 МБ",
       "minAndroid": "10",
       "glyph": "LO",
       "tint": "#8B5CF6",
       "tags": [
         "Приложение"
       ],
-      "url": "https://github.com/GrapeGG-developer/LockHunter/releases/download/v1216/LockHunter-v1216.apk",
+      "url": "https://github.com/GrapeGG-developer/LockHunter/releases/download/v1217/LockHunter-v1217.apk",
       "highlights": [
-        "Версия 1216 · 21,5 МБ · Android 10+",
+        "Версия 1217 · 11,3 МБ · Android 10+",
         "Скачивается напрямую из GitHub-релиза",
         "Хаб проверит наличие обновлений сам"
       ],
       "packageName": "com.lockhunter.app",
-      "versionCode": 15,
+      "versionCode": 16,
       "source": "https://github.com/GrapeGG-developer/LockHunter",
       "updatedAt": "2027-01-01"
     },
@@ -1238,11 +1238,22 @@
     "required": true,
     "versionCode": 1,
     "versionName": "1.0.0",
-    "apkUrl": "GrapeScriptGSP-1.0.0.apk",
+    "apkUrl": "GrapeScriptGSP-1.1.1.apk",
     "codeHint": "Демо-код активации: GRAPE-2026",
     "pitch": "GSP — системный плагин экосистемы: активация продуктов, единый конфиг и журнал событий. Хаб не работает без активного GSP."
   },
   "releases": [
+    {
+      "version": "2.0.0",
+      "date": "хаб 2.0: четыре новых раздела (26.12.2026)",
+      "items": [
+        "Нейро-ЛМ (настоящая сеть, не имитация): 6 символов контекста → 32 нейрона (tanh) → softmax по буквам. Обратное распространение с Adam, эпохи по всему тексту, ошибка и перплексия считаются на устройстве. Веса сохраняются в память (Сохранить веса / Загрузить), обучение можно остановить, генерация — с температурой и top-k. На тексте 30 000 символов — 24 000 обновлений весов за считанные секунды, продолжение текста звучит связно.",
+        "Картинки: генерация по тексту через /api/image, стиль GrapeScript подставляется автоматически, история последних картинок в памяти.",
+        "Исследователь: хаб сам собирает источники (Википедия ru/en, reader, прямые ссылки), читает их и отвечает со сносками [1][2] — один вызов модели.",
+        "Звонок: голосовой режим с моделью — вопрос микрофоном, ответ вслух.",
+        "Каталог пересобран: 16 приложений Android + 31 проект ПК и веб, все ссылки живые (LockHunter берётся из релиза с APK, а не из свежего без файла)."
+      ]
+    },
     {
       "version": "1.9.0",
       "date": "28.12.2026",
@@ -1256,7 +1267,7 @@
       ]
     },
     {
-      "version": "2.0.0",
+      "version": "2.0.0-cloud",
       "date": "пульт в облаке (28.12.2026)",
       "items": [
         "Пульт задеплоен: https://grapescript-control.vercel.app — публичный API, веб-консоль, база Turso подключена через переменные окружения Vercel.",

@@ -3,6 +3,19 @@
   "generatedAt": null,
   "projects": [
     {
+      "id": "gplaylandg",
+      "repo": "gplaylandg",
+      "name": "gplaylandg",
+      "desc": "gPLAYLANDg — hobby server, not a release",
+      "platform": "desktop",
+      "language": "Python",
+      "stars": 0,
+      "pushed": "2027-01-01",
+      "site": "",
+      "url": "https://github.com/GrapeGG-developer/gplaylandg",
+      "kind": "project"
+    },
+    {
       "id": "gem-engine",
       "repo": "gem-engine",
       "name": "gem-engine",
@@ -156,19 +169,6 @@
       "pushed": "2026-11-23",
       "site": "",
       "url": "https://github.com/GrapeGG-developer/aura",
-      "kind": "project"
-    },
-    {
-      "id": "gplaylandg",
-      "repo": "gplaylandg",
-      "name": "gplaylandg",
-      "desc": "gPLAYLANDg — hobby server, not a release",
-      "platform": "desktop",
-      "language": "Python",
-      "stars": 0,
-      "pushed": "2026-11-15",
-      "site": "",
-      "url": "https://github.com/GrapeGG-developer/gplaylandg",
       "kind": "project"
     },
     {
