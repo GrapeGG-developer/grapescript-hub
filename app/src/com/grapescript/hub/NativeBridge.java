@@ -165,6 +165,30 @@ public class NativeBridge {
         });
     }
 
+    /** Async любой метод (GET/POST/...); результат — HubCB.onHttp(reqId, status, body). */
+    @JavascriptInterface
+    public void httpRequest(final String reqId, final String url, final String method, final String body) {
+        if (url == null || url.isEmpty()) {
+            js("window.HubCB&&HubCB.onHttp(" + JSONObject.quote(reqId) + ",0," +
+                    JSONObject.quote("empty url") + ")");
+            return;
+        }
+        pool.execute(() -> {
+            try {
+                String[] res = UpdateManager.request(url, method, body,
+                        GitHubAuth.bearerFor(activity, url), 12000, 25000);
+                int code;
+                try { code = Integer.parseInt(res[0]); } catch (Exception e) { code = 0; }
+                js("window.HubCB&&HubCB.onHttp(" + JSONObject.quote(reqId) + "," + code + "," +
+                        JSONObject.quote(res[1] == null ? "" : res[1]) + ")");
+            } catch (Exception e) {
+                String msg = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
+                js("window.HubCB&&HubCB.onHttp(" + JSONObject.quote(reqId) + ",0," +
+                        JSONObject.quote(msg) + ")");
+            }
+        });
+    }
+
     // --------------------------------------------------------------- updates
 
     /**

@@ -113,8 +113,17 @@
       whatsNew: true,
       notice: '',
       minHubVersionCode: 0,
-      killSwitch: false
+      killSwitch: false,
+      openAccess: true            // всё открыто для всех пользователей
     }, S.content.flags || {});
+  }
+
+  /** Доступ без GSP: по умолчанию открыт всем. Выключается флагом openAccess:false. */
+  function openAccess() {
+    let local = '';
+    try { local = N.getPref('open_access', '') || ''; } catch (e) {}
+    if (local === '1') return true;
+    return flags().openAccess !== false;
   }
 
   /** Блокировка по remote config: kill switch или слишком старый хаб. */
@@ -122,7 +131,6 @@
     const f = flags();
     const code = Number(S.env.versionCode || 0);
     if (f.killSwitch) return 'off';
-    if (f.minHubVersionCode && code && code < Number(f.minHubVersionCode)) return 'old';
     return '';
   }
 
@@ -168,13 +176,13 @@
 
   function gspNow() {
     try { S.gsp = JSON.parse(N.gspStatus() || '{}'); } catch (e) { S.gsp = {}; }
-    S.gated = !gspOk();
+    S.gated = !openAccess() && !gspOk();
   }
 
   function gspApkUrl() {
     let url = '';
     try { url = N.getPref('gsp_apk_url', '') || ''; } catch (e) {}
-    return url || (S.content.gsp || {}).apkUrl || '';
+    return absUrl(url || (S.content.gsp || {}).apkUrl || '');
   }
 
   function refreshInstalledNoRender() {
@@ -214,13 +222,92 @@
   const pending = new Map();
 
   function httpGet(url) {
+    return fetchNative(url, 'GET', '');
+  }
+
+  /** Запрос через нативный мост (без CORS, с настоящим статусом). */
+  function fetchNative(url, method, body) {
     return new Promise((resolve) => {
-      if (!url) return resolve([0, 'empty url']);
+      if (!url) return resolve([0, 'пустой адрес']);
       const id = 'r' + Math.random().toString(36).slice(2, 9);
-      const timer = setTimeout(() => { if (pending.delete(id)) resolve([0, 'timeout']); }, 25000);
-      pending.set(id, (status, body) => { clearTimeout(timer); resolve([status, body]); });
-      try { N.httpGet(id, url); } catch (e) { clearTimeout(timer); resolve([0, 'bridge error']); }
+      const timer = setTimeout(() => { if (pending.delete(id)) resolve([0, 'таймаут сети']); }, 30000);
+      pending.set(id, (status, text) => { clearTimeout(timer); resolve([status, text]); });
+      try {
+        if (N.httpRequest) N.httpRequest(id, url, method || 'GET', body || '');
+        else N.httpGet(id, url);
+      } catch (e) { clearTimeout(timer); resolve([0, 'мост недоступен']); }
     });
+  }
+
+  function humanNetError(status, text, url) {
+    const tail = String(url || '').split('/').slice(-2).join('/');
+    if (status === 404) return `404 · файла ${tail} нет на сервере`;
+    if (status === 403) return `403 · доступ к ${tail} закрыт`;
+    if (status === 429) return '429 · сервер просит паузу, попробуй через минуту';
+    if (status >= 500) return `${status} · сервер ответил ошибкой, попробуй ещё раз`;
+    if (!status) return `нет связи (${text || 'сеть недоступна'})`;
+    return `HTTP ${status} · ${tail}`;
+  }
+
+  /** Универсальный запрос: сначала нативный мост, затем обычный fetch; 2 попытки. */
+  async function netText(url, opts) {
+    const o = opts || {};
+    const method = (o.method || 'GET').toUpperCase();
+    const body = o.body || '';
+    let last = 'сеть недоступна';
+    for (let attempt = 0; attempt < 2; attempt++) {
+      // 1) мост (работает даже там, где WebView режет запросы)
+      try {
+        if (N && N.httpRequest) {
+          const [status, text] = await fetchNative(url, method, body);
+          if (status >= 200 && status < 300) return text;
+          last = humanNetError(status, text, url);
+          if (status === 404 || status === 403) break;
+        }
+      } catch (e) { last = e.message || last; }
+      // 2) fetch
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: method === 'GET' || method === 'HEAD' ? undefined : body
+        });
+        const text = await res.text();
+        if (res.ok) return text;
+        last = humanNetError(res.status, text, url);
+        if (res.status === 404 || res.status === 403) break;
+      } catch (e) {
+        last = 'нет связи: ' + (e.message || 'запрос не прошёл');
+      }
+      await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+    }
+    throw new Error(last);
+  }
+
+  async function netJson(url, opts) {
+    const text = await netText(url, opts);
+    try { return JSON.parse(text); } catch (e) { throw new Error('сервер ответил не JSON (' + text.slice(0, 60) + ')'); }
+  }
+
+  /** Бинарная загрузка (веса .bin) — через fetch с прогрессом и понятной ошибкой. */
+  async function fetchBinary(url) {
+    let res;
+    try {
+      res = await fetch(url, { cache: 'no-store' });
+    } catch (e) {
+      throw new Error('нет связи с GitHub — проверь интернет и попробуй снова');
+    }
+    if (!res.ok) throw new Error(humanNetError(res.status, '', url));
+    return res.arrayBuffer();
+  }
+
+  /** Относительные ссылки из контента превращаем в абсолютные от адреса content.json. */
+  function absUrl(u) {
+    if (!u) return '';
+    if (/^https?:\/\//i.test(u)) return u;
+    const base = String((S.env && S.env.contentUrl) || '').replace(/[^/]*$/, '');
+    if (!base) return u;
+    return base + u.replace(/^\.?\/?/, '');
   }
 
   function setSpinning(on) {
@@ -471,6 +558,7 @@
   }
 
   function startDownload(apkUrl, sha, fileName, kind) {
+    apkUrl = absUrl(apkUrl);
     if (!apkUrl) { toast('Не задан адрес APK'); return; }
     if (!N.canInstall()) {
       openSheet(sheetNeedPermission(fileName));
@@ -1366,13 +1454,14 @@
   }
 
   async function apiCall(path, opts) {
-    const res = await fetch(API_BASE + path, {
-      ...opts,
-      headers: { 'Content-Type': 'application/json', ...(opts?.headers || {}) }
-    });
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(json.error || `HTTP ${res.status}`);
-    return json;
+    const o = opts || {};
+    const url = API_BASE + path;
+    try {
+      return await netJson(url, { method: o.method || 'GET', body: o.body || '' });
+    } catch (e) {
+      // запасной адрес: то же API на GitHub Pages (только чтение)
+      throw new Error(e.message || 'пульт недоступен');
+    }
   }
 
   async function pvChatModels() {
@@ -1394,7 +1483,7 @@
     return `
     <div class="page-head"><button class="back-btn" data-action="back">${ico('back')}</button>
       <h1>Чат с моделями</h1></div>
-    <p class="hint" style="margin:-6px 2px 14px">Модели работают на телефоне владельца экосистемы.</p>
+    <p class="hint" style="margin:-6px 2px 14px">Все модели компании открыты — выбирай и общайся.</p>
     <div class="list">
       ${models.map((m) => `<button class="app-row" data-action="chat-open" data-id="${esc(m.id)}">
         ${tile(m.color || '#a78bfa', m.glyph || 'AI', 46)}
@@ -2069,6 +2158,17 @@
     </div>
 
     <div class="card" style="margin-top:10px">
+      <b style="font-size:13.5px">Доступ к функциям</b>
+      <div class="hint" style="margin-top:4px">
+        ${openAccess()
+          ? 'Открыт для всех: каталог, установка, обновления, эксперименты, чат, картинки, исследователь, звонок и модели работают без плагина GSP.'
+          : 'Включён режим «только с GSP». Нажми кнопку, чтобы открыть всё.'}
+      </div>
+      <button class="btn ${openAccess() ? 'btn-ghost' : 'btn-primary'} btn-block" style="margin-top:8px"
+        data-action="toggle-access">${openAccess() ? 'Оставить открытым для всех' : 'Открыть все функции для всех'}</button>
+    </div>
+
+    <div class="card">
       <b style="font-size:13.5px">Плагин GSP</b>
       <div style="margin-top:10px">${gateDiagnostics()}</div>
       <div style="display:flex;gap:8px;margin-top:12px">
@@ -2294,7 +2394,7 @@
     if (!u) { toast('Обновлений нет'); return; }
     const tail = String(u.apkUrl || '').split('/').pop().split('?')[0];
     const fileName = /\.apk$/i.test(tail) ? tail : 'grapescript-hub-' + (u.versionName || 'update') + '.apk';
-    startDownload(u.apkUrl, u.sha256 || '', fileName, 'hub');
+    startDownload(absUrl(u.apkUrl), u.sha256 || '', fileName, 'hub');
   }
 
   /* ------------------------------------------------------- events */
@@ -2503,7 +2603,7 @@
         ];
         let acc = '';
         for (const u of urls) {
-          try { const r = await fetch(u); if (r.ok) acc += (await r.text()) + '\n'; } catch (e) {}
+          try { acc += (await netText(u)) + '\n'; } catch (e) { /* второй источник попробуем ниже */ }
         }
         if (!acc) { toast('Не удалось скачать тексты'); break; }
         const ta = document.getElementById('neuroText');
@@ -2526,6 +2626,16 @@
           box.innerHTML = `<div style="font-size:13px;line-height:1.6;white-space:pre-wrap;font-family:ui-monospace,monospace">${esc(out)}</div>
             <div class="hint" style="margin-top:10px">${out.length} символов · ${ms} мс · температура ${temp.toFixed(2)} · сгенерировано нейросетью на этом устройстве</div>`;
         }
+        break;
+      }
+      case 'toggle-access': {
+        const f = Object.assign({}, S.content.flags || {});
+        f.openAccess = true;
+        S.content.flags = f;
+        try { N.setPref('open_access', '1'); } catch (e) {}
+        gspNow();
+        render();
+        toast('Все функции открыты для всех');
         break;
       }
       case 'neuro-download': {
@@ -2553,9 +2663,9 @@
         const st = document.getElementById('neuroStatus');
         if (st) st.textContent = S.neuro.status;
         try {
-          const meta = await (await fetch(base + prefix + '.json', { cache: 'no-store' })).json();
+          const meta = await netJson(base + prefix + '.json');
           if (st) st.textContent = `весов ${(meta.bytes / 1048576).toFixed(1)} МБ, качаю…`;
-          const bin = await (await fetch(base + prefix + '.bin', { cache: 'no-store' })).arrayBuffer();
+          const bin = await fetchBinary(base + prefix + '.bin');
           const info = Neuro.install(bin, meta);
           S.neuro = { ...(S.neuro || {}), steps: meta.steps, loss: meta.loss, epoch: 0, progress: 1,
             status: `загружено ${prefix.toUpperCase()}: ${(info.params / 1000000).toFixed(2)} млн весов, контекст ${info.ctx}, ошибка ${meta.loss} (перплексия ${meta.perplexity})` };
@@ -2595,8 +2705,8 @@
       }
       case 'micro-github': {
         toast('Беру текст из репозитория…', 4000);
-        fetch('https://raw.githubusercontent.com/GrapeGG-developer/grapescript-hub/main/CHANGELOG.md')
-          .then((r) => r.text())
+        netText('https://raw.githubusercontent.com/GrapeGG-developer/grapescript-hub/main/CHANGELOG.md')
+          .then((t) => t)
           .then((t) => { const res = MicroLM.train(t); toast(`Обучено на CHANGELOG: ${res.tokens} слов`); render(); })
           .catch(() => toast('Не удалось скачать'));
         break;

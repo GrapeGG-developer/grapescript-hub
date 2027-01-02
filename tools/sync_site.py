@@ -17,6 +17,7 @@ RELEASE = os.path.join(ROOT, "release")
 TARGETS = [
     os.path.join(ROOT, "server"),
     os.path.join(ROOT, "vercel", "public", "hub"),
+    os.path.join(ROOT, "hub"),          # raw-раздача: манифест ссылается на файл рядом
 ]
 
 
@@ -81,14 +82,25 @@ def main() -> None:
 
         print("→", os.path.relpath(target, ROOT))
 
-    if apk:
-        for target in TARGETS:
-            shutil.copy(os.path.join(RELEASE, apk), os.path.join(target, apk))
-            hub = [f for f in os.listdir(RELEASE)
-                   if f.startswith("GrapeScriptHub-") and f.endswith(".apk")]
-            for h in hub:
-                shutil.copy(os.path.join(RELEASE, h), os.path.join(target, h))
-        print("скопированы APK:", apk)
+    def _latest(prefix):
+        found = [f for f in os.listdir(RELEASE)
+                 if f.startswith(prefix) and f.endswith(".apk")]
+        if not found:
+            return ""
+
+        def key(name):
+            ver = name[len(prefix):-len(".apk")]
+            return [int(c) if c.isdigit() else 0 for c in ver.split(".")]
+
+        return sorted(found, key=key)[-1]
+
+    hub_apk = _latest("GrapeScriptHub-")
+    copies = [f for f in (hub_apk, apk) if f]
+    for target in TARGETS:
+        for name in copies:
+            shutil.copy(os.path.join(RELEASE, name), os.path.join(target, name))
+    if copies:
+        print("скопированы APK:", ", ".join(copies))
 
     print("✅ сайт собран")
 

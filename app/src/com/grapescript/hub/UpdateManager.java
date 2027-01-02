@@ -58,6 +58,53 @@ public final class UpdateManager {
     }
 
     /**
+     * Универсальный запрос с любым методом. Возвращает {код, тело} даже для 4xx/5xx,
+     * чтобы вызывающий код видел 404 и мог сам решить, пробовать ли зеркало.
+     */
+    public static String[] request(String url, String method, String body,
+                                   String bearer, int connectMs, int readMs) throws IOException {
+        HttpURLConnection c = null;
+        try {
+            c = (HttpURLConnection) new URL(url).openConnection();
+            c.setConnectTimeout(connectMs);
+            c.setReadTimeout(readMs);
+            c.setInstanceFollowRedirects(true);
+            c.setRequestProperty("User-Agent", UA);
+            c.setRequestProperty("Accept", "application/json, text/plain, */*");
+            if (bearer != null && !bearer.isEmpty()) {
+                c.setRequestProperty("Authorization", "Bearer " + bearer);
+            }
+            if (method != null && !"GET".equalsIgnoreCase(method)) {
+                c.setRequestMethod(method.toUpperCase());
+                if (!"HEAD".equalsIgnoreCase(method)) {
+                    c.setDoOutput(true);
+                    c.setRequestProperty("Content-Type", "application/json");
+                    byte[] data = (body == null ? "" : body).getBytes("UTF-8");
+                    c.setFixedLengthStreamingMode(data.length);
+                    try (java.io.OutputStream out = c.getOutputStream()) {
+                        out.write(data);
+                    }
+                }
+            }
+            int code = c.getResponseCode();
+            InputStream in = (code >= 200 && code < 400) ? c.getInputStream() : c.getErrorStream();
+            String text = "";
+            if (in != null) {
+                try (InputStream src = in) {
+                    ByteArrayOutputStream out = new ByteArrayOutputStream();
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = src.read(buf)) > 0) out.write(buf, 0, n);
+                    text = out.toString("UTF-8");
+                }
+            }
+            return new String[]{String.valueOf(code), text};
+        } finally {
+            if (c != null) c.disconnect();
+        }
+    }
+
+    /**
      * Streams a file to dest, reporting progress. Verifies SHA-256 when provided.
      * Writes to a .part file first so a broken download never replaces a good one.
      */

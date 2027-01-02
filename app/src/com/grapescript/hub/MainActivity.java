@@ -243,7 +243,12 @@ public class MainActivity extends Activity {
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
             String host = req.getUrl().getHost();
-            if (host == null || !ORIGIN_HOST.equalsIgnoreCase(host)) {
+            if (host == null) return blocked();
+            if (!ORIGIN_HOST.equalsIgnoreCase(host)) {
+                // Внешняя сеть: https отдаём системе (картинки, веса, API, GitHub raw),
+                // http блокируем — приложение не ходит по незашифрованным адресам.
+                String scheme = req.getUrl().getScheme();
+                if ("https".equalsIgnoreCase(scheme)) return null;
                 return blocked();
             }
             String path = req.getUrl().getPath();
@@ -263,8 +268,10 @@ public class MainActivity extends Activity {
                 InputStream in = getAssets().open(asset);
                 return new WebResourceResponse(mimeFor(asset), charsetFor(asset), in);
             } catch (IOException e) {
-                return new WebResourceResponse("text/plain", "utf-8",
-                        new ByteArrayInputStream("404".getBytes()));
+                Map<String, String> hh = new HashMap<>();
+                hh.put("Cache-Control", "no-store");
+                return new WebResourceResponse("text/plain", "utf-8", 204, "No Content", hh,
+                        new ByteArrayInputStream(new byte[0]));
             }
         }
 

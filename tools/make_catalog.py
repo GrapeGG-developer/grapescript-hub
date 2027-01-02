@@ -201,6 +201,7 @@ def main():
     apps = json.load(open(os.path.join(ROOT, "server", "github_apps.json")))["apps"]
     content_path = os.path.join(ROOT, "app", "assets", "content.json")
     content = json.load(open(content_path))
+    content.setdefault("flags", {})["openAccess"] = True   # все функции открыты всем
 
     ver = {4: "1.3.0", 5: "1.4.0"}
     hub_version, hub_tag, hub_kb = _hub_meta()

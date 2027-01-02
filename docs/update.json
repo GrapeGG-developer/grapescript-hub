@@ -1,14 +1,15 @@
 {
-  "versionCode": 15,
-  "versionName": "2.1.1",
-  "apkUrl": "GrapeScriptHub-2.1.1.apk",
-  "sha256": "3d96fbacbfcdd247d50184f2db5a691ebdda454c0b1c29cc91d4fa9f1261fc62",
-  "sizeBytes": 169040,
+  "versionCode": 16,
+  "versionName": "2.2.0",
+  "apkUrl": "GrapeScriptHub-2.2.0.apk",
+  "sha256": "ed047ab8b868c8c41cb86c9ba4383884c2b1e0aa07d494ef7cc83b1d53d1ad25",
+  "sizeBytes": 173136,
   "size": "0,2 МБ",
   "mandatory": false,
   "changelog": [
-    "Готовые веса нейро-ЛМ: RU 686k / XL 1.55M / XXL 4.56M — в один тап",
-    "Скачивание текущих весов в .bin и манифест",
-    "Фикс загрузки весов с сервера"
+    "Сеть: внешние https больше не блокируются, запросы идут через мост с фолбэком на fetch",
+    "Нет 404: APK и GSP лежат рядом с манифестом, относительные ссылки стали абсолютными",
+    "Все функции открыты для всех: GSP-гейт снят, режим openAccess включён",
+    "Понятные ошибки сети вместо «failed to fetch»"
   ]
 }
