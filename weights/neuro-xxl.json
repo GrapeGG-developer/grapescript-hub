@@ -1,0 +1,49 @@
+{
+  "name": "GrapeScript Neuro",
+  "build": "2027-01-02T09:46:32.741Z",
+  "arch": {
+    "type": "char-mlp",
+    "ctx": 24,
+    "hidden": 1024,
+    "vocab": 178,
+    "activation": "tanh",
+    "optimizer": "adam"
+  },
+  "params": 4558002,
+  "steps": 450000,
+  "loss": 2.5037,
+  "perplexity": 12.23,
+  "trainSeconds": 805,
+  "corpusChars": 369535,
+  "vocabChars": "\n !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~«°·»×АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЫЬЭЯабвгдежзийклмнопрстуфхцчшщъыьэюяё–—•…→↔─│┌┐└┘├⚡✅",
+  "layout": [
+    "W1 ctx*V*H",
+    "b1 H",
+    "W2 H*V",
+    "b2 V"
+  ],
+  "bytes": 18232008,
+  "sha256": "16d61e0e4832b438d92fcfc046ce9c7f68889cc00063f558df90b4fe98f9b104",
+  "samples": [
+    {
+      "seed": "### README.md\n\n",
+      "text": "ADME.md\n\n###\n  AfT/shalON_seres\n     Strivg s = ags= iante;\n      }\n    }\n\n             shackgroue;\n        parset pagilenglaigstrompaningsi =>${content bald = und;\n                        "
+    },
+    {
+      "seed": "GrapeScript Hub — ",
+      "text": "Hub — ORIOK ANDHODAPK\n\n               Objsc\"\n\n                                                                                                                                            "
+    },
+    {
+      "seed": "const ",
+      "text": "ccccccccccccconst || []) {\n    }\n              age : OUTIDEx;\n            ion thom.jeon(areagesse) {\n        orsile: S.ring s atDs = sh'd = angitM\n                                                   "
+    },
+    {
+      "seed": "Модель ",
+      "text": "МММММММММММодель ямя моммодмы * всчамнобозастия.\n                                                                                                                                omaleDorienversionCo"
+    },
+    {
+      "seed": "нейросеть видит ",
+      "text": "ь видит но девсовитовсто не уленоя\"\n                                                                                                                                                        "
+    }
+  ]
+}

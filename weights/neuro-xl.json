@@ -1,0 +1,49 @@
+{
+  "name": "GrapeScript Neuro",
+  "build": "2027-01-02T09:37:07.085Z",
+  "arch": {
+    "type": "char-mlp",
+    "ctx": 16,
+    "hidden": 512,
+    "vocab": 178,
+    "activation": "tanh",
+    "optimizer": "adam"
+  },
+  "params": 1550002,
+  "steps": 650000,
+  "loss": 1.6252,
+  "perplexity": 5.08,
+  "trainSeconds": 513,
+  "corpusChars": 369535,
+  "vocabChars": "\n !\"#$%&'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~«°·»×АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЫЬЭЯабвгдежзийклмнопрстуфхцчшщъыьэюяё–—•…→↔─│┌┐└┘├⚡✅",
+  "layout": [
+    "W1 ctx*V*H",
+    "b1 H",
+    "W2 H*V",
+    "b2 V"
+  ],
+  "bytes": 6200008,
+  "sha256": "5e8cc1045a59053ad158fb371d506a0b9fd48a97bd920503b3cc769d7aec5f26",
+  "samples": [
+    {
+      "seed": "### README.md\n\n",
+      "text": "\n    opy chabr = roul, s.\n */\n  fore {\n                                                                                                                                              "
+    },
+    {
+      "seed": "GrapeScript Hub — ",
+      "text": "UIз ${r.bonyledA3, (12); }\n.dit;\n      test.in (ps.linger) = { res.grorupang.trim_try {\n            ret.settus ;\n        (pvare fres query | пров астереводножиное призитают я ззабр"
+    },
+    {
+      "seed": "const ",
+      "text": "ccccconst >Обновнени }</span></span>\n      </div>\n      </div>\n                                                                                                                               "
+    },
+    {
+      "seed": "Модель ",
+      "text": "МММодель я зерсере)\n\n                                                                                                                                                                        "
+    },
+    {
+      "seed": "нейросеть видит ",
+      "text": "сы схоб--hemo\": nveraig = aurl;\n        row romoren = fort samo(10) 1>ва.Ex</ditsя > pде' ${est(ntoke d= dor.tinnter(d.spith) { strint : 0px; }\n.btn-motsps: appadis = apk--scoder b"
+    }
+  ]
+}

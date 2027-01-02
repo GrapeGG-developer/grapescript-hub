@@ -23,3 +23,7 @@ secrets/
 # python-кэш
 __pycache__/
 *.pyc
+
+# служебное
+weights/*.b64
+corpus/*.txt

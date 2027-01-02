@@ -1687,6 +1687,48 @@
       return out;
     },
 
+    /** Установка готовых весов из файла: манифест + сырые fp32. */
+    install(buffer, meta) {
+      const { ctx, hidden: H, vocab } = meta.arch;
+      const V = vocab.length;
+      const C = ctx;
+      const need = (C * V * H + H + H * V + V) * 4;
+      if (buffer.byteLength !== need) throw new Error(`ожидалось ${need} байт, пришло ${buffer.byteLength}`);
+      const f = new Float32Array(buffer);
+      let o = 0;
+      const take = (n) => { const a = f.subarray(o, o + n); o += n; return new Float32Array(a); };
+      this.ctx = C;
+      this.hidden = H;
+      this.vocab = vocab.split('');
+      this.index = {};
+      this.vocab.forEach((c, i) => { this.index[c] = i; });
+      this.W1 = take(C * V * H);
+      this.b1 = take(H);
+      this.W2 = take(H * V);
+      this.b2 = take(V);
+      this.m = { W1: new Float32Array(this.W1.length), b1: new Float32Array(H), W2: new Float32Array(this.W2.length), b2: new Float32Array(V) };
+      this.v = { W1: new Float32Array(this.W1.length), b1: new Float32Array(H), W2: new Float32Array(this.W2.length), b2: new Float32Array(V) };
+      this.x = new Int32Array(C);
+      this.t = 0;
+      this.epoch = 0;
+      this.steps = meta.steps || 0;
+      this.loss = meta.loss || 0;
+      this.history = [];
+      this.text = '';
+      return { params: this.params(), vocab: V, ctx: C, hidden: H };
+    },
+
+    /** Скачивание текущих весов как .bin (fp32, как в манифесте). */
+    toBuffer() {
+      if (!this.W1) return null;
+      const parts = [this.W1, this.b1, this.W2, this.b2];
+      const size = parts.reduce((n, a) => n + a.byteLength, 0);
+      const out = new Uint8Array(size);
+      let o = 0;
+      for (const a of parts) { out.set(new Uint8Array(a.buffer, a.byteOffset, a.byteLength), o); o += a.byteLength; }
+      return out.buffer;
+    },
+
     /** Веса в localStorage: <32 символа> не нужны — всё честно, base64 по Float32. */
     save() {
       if (!this.W1) return false;
@@ -1836,6 +1878,15 @@
       <button class="btn btn-ghost" data-action="neuro-sample">Из репозитория</button>
       <button class="btn btn-ghost" data-action="neuro-save">Сохранить веса</button>
       <button class="btn btn-ghost" data-action="neuro-load">Загрузить</button>
+      <button class="btn btn-ghost" data-action="neuro-download">Скачать .bin</button>
+    </div>
+
+    <div class="sec-head" style="margin-top:18px"><h2 style="font-size:15px">Готовые большие веса</h2></div>
+    <p class="hint" style="margin:-4px 2px 8px">Обучены на корпусе проекта на сервере. Скачиваются один раз и работают без сети.</p>
+    <div class="btn-row">
+      <button class="btn btn-mint" data-action="neuro-fetch:ru">RU · 2,6 млн</button>
+      <button class="btn btn-mint" data-action="neuro-fetch:xl">XL · 1,55 млн</button>
+      <button class="btn btn-mint" data-action="neuro-fetch:xxl">XXL · 4,6 млн</button>
     </div>
 
     <div class="sec-head" style="margin-top:18px"><h2 style="font-size:15px">Продолжить текст</h2></div>
@@ -2473,6 +2524,51 @@
           box.style.display = 'block';
           box.innerHTML = `<div style="font-size:13px;line-height:1.6;white-space:pre-wrap;font-family:ui-monospace,monospace">${esc(out)}</div>
             <div class="hint" style="margin-top:10px">${out.length} символов · ${ms} мс · температура ${temp.toFixed(2)} · сгенерировано нейросетью на этом устройстве</div>`;
+        }
+        break;
+      }
+      case 'neuro-download': {
+        const buf = Neuro.toBuffer();
+        if (!buf) { toast('Сначала обучи модель'); break; }
+        const meta = { arch: { type: 'char-mlp', ctx: Neuro.ctx, hidden: Neuro.hidden, vocab: Neuro.vocab.length },
+          vocabChars: Neuro.vocab.join(''), params: Neuro.params(), steps: Neuro.steps, loss: Neuro.loss,
+          layout: ['W1 ctx*V*H', 'b1 H', 'W2 H*V', 'b2 V'], bytes: buf.byteLength };
+        const a1 = document.createElement('a');
+        a1.href = URL.createObjectURL(new Blob([buf], { type: 'application/octet-stream' }));
+        a1.download = `neuro-${Neuro.params()}.bin`; a1.click();
+        const a2 = document.createElement('a');
+        a2.href = URL.createObjectURL(new Blob([JSON.stringify({ ...meta, binUrl: a1.download }, null, 2)], { type: 'application/json' }));
+        a2.download = `neuro-${Neuro.params()}.json`; a2.click();
+        toast(`Скачано: ${(buf.byteLength / 1048576).toFixed(2)} МБ весов`);
+        break;
+      }
+      case 'neuro-fetch:ru':
+      case 'neuro-fetch:xl':
+      case 'neuro-fetch:xxl': {
+        const which = (ev.target.closest('[data-action]')?.dataset.action || '').split(':')[1] || 'xl';
+        const base = 'https://raw.githubusercontent.com/GrapeGG-developer/grapescript-hub/main/weights/';
+        const prefix = which === 'xxl' ? 'neuro-xxl' : which === 'ru' ? 'neuro-ru-xl' : 'neuro-xl';
+        S.neuro = { ...(S.neuro || {}), status: `качаю ${prefix.toUpperCase()}…`, progress: 0 };
+        const st = document.getElementById('neuroStatus');
+        if (st) st.textContent = S.neuro.status;
+        try {
+          const meta = await (await fetch(base + prefix + '.json', { cache: 'no-store' })).json();
+          if (st) st.textContent = `весов ${(meta.bytes / 1048576).toFixed(1)} МБ, качаю…`;
+          const bin = await (await fetch(base + prefix + '.bin', { cache: 'no-store' })).arrayBuffer();
+          const info = Neuro.install(bin, meta);
+          S.neuro = { ...(S.neuro || {}), steps: meta.steps, loss: meta.loss, epoch: 0, progress: 1,
+            status: `загружено ${prefix.toUpperCase()}: ${(info.params / 1000000).toFixed(2)} млн весов, контекст ${info.ctx}, ошибка ${meta.loss} (перплексия ${meta.perplexity})` };
+          const samples = (meta.samples || [])[0];
+          render();
+          toast('Большие веса на устройстве — можно продолжать текст');
+          if (samples) {
+            const box = document.getElementById('neuroOut');
+            if (box) { box.style.display = 'block'; box.innerHTML = `<div class="hint">пример с сервера:</div><div style="font-size:13px;white-space:pre-wrap;font-family:ui-monospace,monospace">${esc(samples.text)}</div>`; }
+          }
+        } catch (e) {
+          S.neuro = { ...(S.neuro || {}), status: 'не удалось скачать: ' + e.message };
+          render();
+          toast('Не удалось скачать веса: ' + e.message, 5000);
         }
         break;
       }
