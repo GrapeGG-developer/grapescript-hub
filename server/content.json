@@ -73,7 +73,7 @@
       "id": "hub",
       "name": "GrapeScript Hub",
       "desc": "Единый центр экосистемы: новости компании, каталог Android-приложений и программ для ПК, установка и обновления в один тап.",
-      "version": "2.1.0",
+      "version": "2.1.1",
       "size": "165 КБ",
       "minAndroid": "7.0",
       "glyph": "GS",
@@ -84,7 +84,7 @@
       ],
       "featured": true,
       "badge": "Это приложение",
-      "url": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v2.1.0/GrapeScriptHub-2.1.0.apk",
+      "url": "https://github.com/GrapeGG-developer/grapescript-hub/releases/download/v2.1.1/GrapeScriptHub-2.1.1.apk",
       "highlights": [
         "Каталог всех продуктов GrapeScript в одном месте",
         "Самообновление без маркетов",

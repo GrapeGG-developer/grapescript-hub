@@ -1689,9 +1689,10 @@
 
     /** Установка готовых весов из файла: манифест + сырые fp32. */
     install(buffer, meta) {
-      const { ctx, hidden: H, vocab } = meta.arch;
-      const V = vocab.length;
-      const C = ctx;
+      const C = meta.arch.ctx;
+      const H = meta.arch.hidden;
+      const V = meta.arch.vocab;
+      const vocab = meta.vocabChars || '';
       const need = (C * V * H + H + H * V + V) * 4;
       if (buffer.byteLength !== need) throw new Error(`ожидалось ${need} байт, пришло ${buffer.byteLength}`);
       const f = new Float32Array(buffer);
@@ -1884,9 +1885,9 @@
     <div class="sec-head" style="margin-top:18px"><h2 style="font-size:15px">Готовые большие веса</h2></div>
     <p class="hint" style="margin:-4px 2px 8px">Обучены на корпусе проекта на сервере. Скачиваются один раз и работают без сети.</p>
     <div class="btn-row">
-      <button class="btn btn-mint" data-action="neuro-fetch:ru">RU · 2,6 млн</button>
+      <button class="btn btn-mint" data-action="neuro-fetch:ru">RU · 686 тыс</button>
       <button class="btn btn-mint" data-action="neuro-fetch:xl">XL · 1,55 млн</button>
-      <button class="btn btn-mint" data-action="neuro-fetch:xxl">XXL · 4,6 млн</button>
+      <button class="btn btn-mint" data-action="neuro-fetch:xxl">XXL · 4,56 млн</button>
     </div>
 
     <div class="sec-head" style="margin-top:18px"><h2 style="font-size:15px">Продолжить текст</h2></div>

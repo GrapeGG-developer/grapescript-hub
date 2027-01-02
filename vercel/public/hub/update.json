@@ -1,14 +1,14 @@
 {
-  "versionCode": 14,
-  "versionName": "2.1.0",
-  "apkUrl": "GrapeScriptHub-2.1.0.apk",
-  "sha256": "e598d2cc3a9fcd49f9f168f18b3c6323f189b65eae8aecac3091c3cca9ee1ba2",
+  "versionCode": 15,
+  "versionName": "2.1.1",
+  "apkUrl": "GrapeScriptHub-2.1.1.apk",
+  "sha256": "3d96fbacbfcdd247d50184f2db5a691ebdda454c0b1c29cc91d4fa9f1261fc62",
   "sizeBytes": 169040,
   "size": "0,2 МБ",
   "mandatory": false,
   "changelog": [
-    "Нейро-ЛМ: готовые веса RU 686k / XL 1.55M / XXL 4.56M, загрузка в один тап",
-    "Кнопка «Скачать .bin» — веса файлом в формате манифеста",
-    "Скрипты обучения: tools/big_neuro.mjs, tools/neuro_sample.mjs, tools/wiki_corpus.py"
+    "Готовые веса нейро-ЛМ: RU 686k / XL 1.55M / XXL 4.56M — в один тап",
+    "Скачивание текущих весов в .bin и манифест",
+    "Фикс загрузки весов с сервера"
   ]
 }
